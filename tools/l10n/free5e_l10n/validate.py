@@ -37,6 +37,8 @@ def check_text(text: str, path: str, language: str = "") -> list[Issue]:
     issues: list[Issue] = []
     if language.startswith("cs"):
         for ln, line in doc.prose_lines:
+            if "\u201c" in line or "\u2018" in line:
+                issues.append(Issue("CS-QUOTES", "error", path, ln, "Czech closing quote U+201C/U+2018 is turned into broken AsciiDoc quote markup by kramdoc; write &#8220; / &#8216; instead"))
             m = _CS_ADMON_RE.match(line)
             if m and m.group(1) != "Tip":
                 issues.append(Issue("CS-ADMONITION", "error", path, ln, f"'{m.group(1)}' is not recognised by kramdoc; keep the English marker (e.g. '> **Note:**') and localise the caption in attributes.adoc"))

@@ -24,6 +24,7 @@ from pathlib import Path
 
 from . import repo_root
 from .books import Book
+from .pathsafety import safe_build_path, safe_label, safe_rmtree
 
 LOCK_FILE = Path("localization/config/toolchain.lock.json")
 
@@ -55,12 +56,33 @@ def action_env(book: Book, conversion: str, generated: str, artifacts: str) -> d
     }
 
 
+PATCH_DIR = Path("localization/patches/convert-files")
+
+
+def prepare_scripts(root: Path, mode: str, dest: Path) -> tuple[Path, dict]:
+    """Return the convert-files directory to mount: the repo's (mode=upstream, default)
+    or a copy with localization/patches/convert-files/*.patch applied (mode=patched)."""
+    src = root / ".github" / "convert-files"
+    if mode == "upstream":
+        return src, {"mode": mode, "patches": []}
+    if mode != "patched":
+        raise ValueError(f"unknown scripts mode {mode}")
+    dest = safe_build_path(root, dest)
+    safe_rmtree(root, dest)
+    shutil.copytree(src, dest)
+    applied = []
+    for patch in sorted((root / PATCH_DIR).glob("*.patch")):
+        subprocess.run(["patch", "-p1", "--forward", "--quiet", "-d", str(dest), "-i", str(patch)], check=True)
+        applied.append({"file": patch.relative_to(root).as_posix(), "sha256": sha256_file(patch)})
+    return dest, {"mode": mode, "patches": applied}
+
+
 def docker_cmd(ws: Path, root: Path, env: dict[str, str], network: bool, uid: int | None = None,
-               gid: int | None = None, image: str | None = None) -> list[str]:
+               gid: int | None = None, image: str | None = None, scripts: Path | None = None) -> list[str]:
     uid = os.getuid() if uid is None else uid
     gid = os.getgid() if gid is None else gid
     image = image or image_ref(root if (root / LOCK_FILE).exists() else None)
-    scripts = root / ".github" / "convert-files"
+    scripts = scripts or root / ".github" / "convert-files"
     cmd = ["docker", "run", "--rm", "-u", f"{uid}:{gid}"]
     if not network:
         cmd += ["--network", "none"]
@@ -147,8 +169,8 @@ def sha256_file(p: Path) -> str:
 
 def stage_workspace(root: Path, book: Book, ws: Path, assets_mode: str = "referenced") -> dict:
     """Create ws mirroring repo paths used by the conversion scripts. Returns the staging plan."""
-    if ws.exists():
-        shutil.rmtree(ws)
+    ws = safe_build_path(root, ws)
+    safe_rmtree(root, ws)
     ws.mkdir(parents=True)
     _copy_tree(root / book.book_directory, ws / book.book_directory)
     lang_dir = Path(book.book_directory).parent
@@ -236,26 +258,31 @@ def _out_dir_name(conv: str) -> str:
 
 
 def run_book(book: Book, formats: list[str], out_root: Path, assets_mode: str = "referenced",
-             root: Path | None = None, label: str = "") -> dict:
+             root: Path | None = None, label: str = "", scripts_mode: str = "upstream") -> dict:
     root = (root or repo_root()).resolve()
-    out_root = out_root if out_root.is_absolute() else root / out_root
+    # Validate EVERY path we will write to or delete before touching the filesystem.
+    label = safe_label(label or "default")
+    out_root = safe_build_path(root, out_root)
     lang, main = book.language, book.book_main_file
-    work = root / "build" / "work" / (label or "default") / lang / main
-    ws = work / "ws"
-    logs = out_root / "logs" / lang / main
-    if logs.exists():
-        shutil.rmtree(logs)
+    work = safe_build_path(root, root / "build" / "work" / label / lang / main)
+    ws = safe_build_path(root, work / "ws")
+    logs = safe_build_path(root, out_root / "logs" / lang / main)
+    out_dir = safe_build_path(root, out_root / lang / main)
+    safe_build_path(root, out_root / "manifest" / f"{lang}__{main}.json")
+    safe_rmtree(root, logs)
     logs.mkdir(parents=True)
-    out_dir = out_root / lang / main
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
+    safe_rmtree(root, out_dir)
     t0 = time.time()
     staging = stage_workspace(root, book, ws, assets_mode)
+    scripts_dir, scripts_info = prepare_scripts(root, scripts_mode, work / "convert-files-patched")
+    scripts_info["sha256"] = {p.relative_to(scripts_dir).as_posix(): sha256_file(p)
+                              for p in sorted(scripts_dir.rglob("*")) if p.is_file()}
     sde = _git(root, "log", "-1", "--format=%ct", "HEAD")
     manifest: dict = {
         "book": book.to_dict(),
         "formats_requested": formats,
         "assets_mode": assets_mode,
+        "scripts": scripts_info,
         "git_head": _git(root, "rev-parse", "HEAD"),
         "git_dirty_paths": [ln for ln in _git(root, "status", "--porcelain").splitlines()],
         "book_tree_hash_at_head": tree_hash_at_head(root, book.book_directory),
@@ -285,11 +312,10 @@ def run_book(book: Book, formats: list[str], out_root: Path, assets_mode: str = 
                 manifest["steps"].append({"conversion": conv, "skipped": f"dependency {dep} missing"})
                 continue
             for d in (ws / art, ws / gen):
-                if d.exists() or d.is_symlink():
-                    shutil.rmtree(d)
+                safe_rmtree(root, d)
             shutil.copytree(src, ws / art, symlinks=True)  # fresh copy, like a downloaded CI artifact
         env = dict(base_env, **action_env(book, conv, gen, art))
-        cmd = docker_cmd(ws, root, env, network=net)
+        cmd = docker_cmd(ws, root, env, network=net, scripts=scripts_dir)
         log = logs / f"{conv}.log"
         t = time.time()
         with open(log, "w", encoding="utf-8") as fh:

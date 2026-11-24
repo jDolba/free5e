@@ -50,6 +50,15 @@ class SingleFileSyntaxTest(unittest.TestCase):
         self.assertEqual(validate.check_text(text, "x/Ammunition_plus.md"), [])
 
 
+    def test_bug_czech_closing_quotes_break_in_kramdoc(self):
+        # Found by fixture PDF QA: kramdoc 2.1.1 maps U+201C/U+2018 (Czech *closing* quotes)
+        # to AsciiDoc opening curved-quote markup, output "„text\"`". Entities survive.
+        bad = "# T\n\nŘekl „ahoj“ a ‚čau‘.\n"
+        good = "# T\n\nŘekl „ahoj&#8220; a ‚čau&#8216;.\n"
+        self.assertEqual([(i.code, i.line) for i in validate.check_text(bad, "x/T.md", language="cs-CZ")], [("CS-QUOTES", 3)])
+        self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
+        self.assertEqual(validate.check_text(bad, "x/T.md", language="en-US"), [])
+
 
 # ---------------------------------------------------------------- book level
 import tempfile  # noqa: E402

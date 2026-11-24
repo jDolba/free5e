@@ -93,5 +93,28 @@ class BugUncommittedBookTest(unittest.TestCase):
         self.assertIsNone(build.tree_hash_at_head(root, "new"))
 
 
+class PatchedScriptsTest(unittest.TestCase):
+    def test_upstream_mode_uses_repo_scripts_unchanged(self):
+        from free5e_l10n import repo_root
+        root = repo_root()
+        d, info = build.prepare_scripts(root, "upstream", root / "build/test-tmp/scripts-upstream")
+        self.assertEqual(d, root / ".github/convert-files")
+        self.assertEqual(info["patches"], [])
+
+    def test_bug_attributes_include_patch(self):
+        # Bug: markdown-to-asciidoc.sh inserts include::attributes.adoc[] only before a line
+        # '^:toc:$', but kramdoc writes ':toc: true', so language attributes are never applied
+        # (affects de-DE too). The local patch matches ':toc:' with a value and inserts no
+        # blank line (a blank line would end the AsciiDoc header).
+        from free5e_l10n import repo_root
+        root = repo_root()
+        d, info = build.prepare_scripts(root, "patched", root / "build/test-tmp/scripts-patched")
+        script = (d / "conversion-scripts/markdown-to-asciidoc.sh").read_text()
+        self.assertIn("/^:toc:/i", script)
+        self.assertNotIn("/^:toc:$/i", script)
+        self.assertEqual(len(info["patches"]), 1)
+        self.assertEqual((root / ".github/convert-files/conversion-scripts/markdown-to-asciidoc.sh").read_text().count("/^:toc:$/i"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

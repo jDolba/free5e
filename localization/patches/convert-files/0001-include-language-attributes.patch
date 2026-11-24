@@ -1,0 +1,13 @@
+--- a/conversion-scripts/markdown-to-asciidoc.sh
++++ b/conversion-scripts/markdown-to-asciidoc.sh
+@@ -43,8 +43,8 @@
+     cp "${attributesFile}" "${attributesTarget}"
+ 
+     ADOC_MAIN_FILE="${ADOC_TARGET_DIR}/${INPUT_BOOK_MAIN_FILE}.adoc"
+-    sed -i'.attributes.bak' '/^:toc:$/i \
+-include::attributes.adoc[]\
++    sed -i'.attributes.bak' '/^:toc:/i \
++include::attributes.adoc[]
+ ' "${ADOC_MAIN_FILE}"
+   else
+     echo "No language specific attributes file found at ${attributesFile}."

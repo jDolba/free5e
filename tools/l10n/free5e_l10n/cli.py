@@ -8,12 +8,13 @@ import sys
 from pathlib import Path
 
 from . import books, inventory, pairs, repo_root, status, validate
+from .pathsafety import safe_output_file
 
 
 def _print_json(obj, out: str | None) -> None:
     text = json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
     if out:
-        p = Path(out)
+        p = safe_output_file(repo_root(), out)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
         print(f"wrote {p}")
@@ -38,6 +39,8 @@ def _select(a) -> list[books.Book]:
 
 def cmd_inventory(a) -> int:
     root = repo_root()
+    if a.json:
+        safe_output_file(root, a.json)
     result = []
     for b in _select(a):
         if b.fixture and not a.include_fixture:
@@ -54,6 +57,8 @@ def cmd_inventory(a) -> int:
 
 def cmd_diff(a) -> int:
     root = repo_root()
+    if a.json:
+        safe_output_file(root, a.json)
     out = []
     for b in _select(a):
         if b.fixture:
@@ -106,6 +111,10 @@ def render_status_md(rep: dict, head: str) -> str:
 
 
 def cmd_status(a) -> int:
+    root = repo_root()
+    if a.json:
+        safe_output_file(root, a.json)
+    md_target = safe_output_file(root, a.markdown) if a.markdown else None
     rep = _status_report(a)
     for b in rep["books"]:
         print(f"{b['book']:36} sections={b['sections']:5} translated={b['translated']:4} stale={b['stale']:3} "
@@ -116,7 +125,8 @@ def cmd_status(a) -> int:
         _print_json(rep, a.json)
     if a.markdown:
         head = __import__("subprocess").run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-        Path(a.markdown).write_text(render_status_md(rep, head), encoding="utf-8")
+        md_target.parent.mkdir(parents=True, exist_ok=True)
+        md_target.write_text(render_status_md(rep, head), encoding="utf-8")
         print(f"wrote {a.markdown}", file=sys.stderr)
     return 0
 
@@ -169,7 +179,7 @@ def cmd_build(a) -> int:
         if b.language == "cs-CZ" and not b.fixture:
             continue
         print(f"== building {b.key} formats={formats} assets={a.assets} out={a.out}", file=sys.stderr, flush=True)
-        m = build.run_book(b, formats, Path(a.out), a.assets, label=a.label)
+        m = build.run_book(b, formats, Path(a.out), a.assets, label=a.label, scripts_mode=a.scripts)
         for s in m["steps"]:
             print(f"   {s.get('conversion'):24} rc={s.get('rc', '-')} {s.get('seconds', '')}s "
                   f"warn={s.get('warnings', '')} {s.get('skipped', '')}", file=sys.stderr, flush=True)
@@ -241,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--assets", choices=["referenced", "full"], default="referenced")
     s.add_argument("--out", default="build/out")
     s.add_argument("--label", default="default", help="work dir label (build/work/<label>/...)")
+    s.add_argument("--scripts", choices=["upstream", "patched"], default="upstream",
+                   help="upstream = unchanged .github/convert-files; patched = copy + localization/patches/convert-files/*.patch")
     s.set_defaults(fn=cmd_build)
 
     s = sub.add_parser("repro", help="build twice and compare output hashes")

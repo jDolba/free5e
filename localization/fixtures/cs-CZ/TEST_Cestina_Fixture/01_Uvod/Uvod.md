@@ -13,7 +13,7 @@ Příliš žluťoučký kůň úpěl ďábelské ódy.
 PŘÍLIŠ ŽLUŤOUČKÝ KŮŇ ÚPĚL ĎÁBELSKÉ ÓDY.
 
 Všechna česká písmena: á č ď é ě í ň ó ř š ť ú ů ý ž a Á Č Ď É Ě Í Ň Ó Ř Š Ť Ú Ů Ý Ž.
-Typografie: „české uvozovky“, ‚jednoduché‘, pomlčka – a výpustka…, číslo 1 000 a 2,5.
+Typografie: „české uvozovky&#8220;, ‚jednoduché&#8216;, pomlčka – a výpustka…, číslo 1 000 a 2,5.
 Nezlomitelné mezery po předložkách: v lese, k hradu, s mečem, z věže, o kouzlu, u brány.
 
 ## Řezy písma

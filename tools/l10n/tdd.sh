@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Record RED/GREEN evidence of a test-first cycle.
-# Usage: tools/l10n/tdd.sh <step-id> <red|green|characterization> <unittest selector...>
+# Usage: tools/l10n/tdd.sh <step-id> <red|green|characterization> <unittest selector...|ALL>
 #   red              : the selected tests MUST fail (exit != 0), else this script fails
 #   green            : the selected tests MUST pass
 #   characterization : tests written after the code (recorded as such, must pass)
@@ -18,7 +18,11 @@ LOG="$LOGDIR/${STEP}.${PHASE}.log"
   echo "# command: python3 -m unittest -v $*"
   echo
 } > "$LOG"
-( cd "$ROOT/tools/l10n" && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v "$@" ) >> "$LOG" 2>&1
+if [ "${1:-}" = "ALL" ]; then
+  ( cd "$ROOT/tools/l10n" && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -v -s tests -t . ) >> "$LOG" 2>&1
+else
+  ( cd "$ROOT/tools/l10n" && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v "$@" ) >> "$LOG" 2>&1
+fi
 RC=$?
 case "$PHASE" in
   red) [ $RC -ne 0 ] && OK=yes || OK=no ;;
