@@ -58,8 +58,8 @@ srovnatelná, viz [VERIFICATION.md](./VERIFICATION.md).
 | **Text pravidel Free5e** (všechny knihy) | CC BY 4.0, © 2025 Wyrmworks Publishing; vyžaduje atribuční text z `Legal.md` | `LICENSE.md`, `en-US/*/Legal.md`, GitHub licence | ✅ překlad povolen s atribucí |
 | **Zdrojové SRD v textu** | SRD 5.1 (WotC), A5E SRD (EN Publishing), BFRD 1.0 (Kobold Press), Kibbles' CLL, Lazy GM's RD, Lazy GM's Monster Builder RD – vše deklarováno CC BY 4.0 | `en-US/*/Legal.md` | ⚠️ deklarace upstreamu, primární zdroje neověřeny; atribuce se musí převzít do českého `Legal.md` |
 | **Oficiální překlady SRD 5.1** (FR/DE/IT/ES) | CC BY 4.0 (dle TRANSLATION_GUIDE) | odkazy `media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_*.pdf` | ℹ️ v tomto auditu **nebyla ověřena žádná licencovaná oficiální česká verze SRD** (TRANSLATION_GUIDE ji neuvádí; to samo o sobě neprokazuje, že neexistuje). Existující české překlady D&D a jejich databáze/glosáře nejsou bez licence použitelné – nekopírovat jejich text ani převzaté soubory termínů |
-| **Ilustrace v `assets/images/Characters_Codex/`** | `Legal.md`: „All artwork … CC-BY-4.0 or CC-0 … see the accompanying document with specific licensing and credit information“. Ten dokument **v repu není**. `Credits/Artists.md` uvádí 11 umělců **bez mapování soubor→licence**. Názvy jako `abyssinia-2029719`, `knight-6204325` připomínají Pixabay ID (Pixabay Content License ≠ CC0) | `en-US/Characters_Codex/Legal.md`, `Credits/Artists.md`, `git log -- assets/images/Characters_Codex` (poslední 2026-09-12) | ⛔ **BLOKUJÍCÍ**: per-image licence a atribuce neznámé |
-| **Obálka** `Free5e_Playerbook.png` | součást výše uvedeného | theme `title-page.background-image` | ⛔ nepoužito ve fixture |
+| **Ilustrace v `assets/images/Characters_Codex/`** | `Legal.md`: „All artwork … CC-BY-4.0 or CC-0 … see the accompanying document with specific licensing and credit information“. Ten dokument **v repu není**. `Credits/Artists.md` uvádí 11 umělců **bez mapování soubor→licence**. Názvy jako `abyssinia-2029719`, `knight-6204325` připomínají Pixabay ID (Pixabay Content License ≠ CC0) | `en-US/Characters_Codex/Legal.md`, `Credits/Artists.md`, `git log -- assets/images/Characters_Codex` (poslední 2026-09-12) | ✅ **rozhodnutí vlastníka D-14 (2026-11-24): bereme jako CC BY 4.0 stejně jako text**; atribuce umělců podle `Credits/Artists.md`. Zbytkové riziko: per-image licence/autor nejsou v repu doloženy |
+| **Obálka** `Free5e_Playerbook.png` | součást výše uvedeného | theme `title-page.background-image` | ✅ dle D-14 (ve fixture záměrně nepoužita) |
 | **Vzdálené obrázky** (Migration Guide: `wyrmworkspublishing.com/wp-content/...` ×3, `art.ngfiles.com/...blind-monk.jpg`) | neuvedeno; stahují se při každém buildu (`download-images.sh`) | build manifest `downloaded_remote_images` (sha256) | ⛔ neznámé; zdroj se může kdykoli změnit |
 | **Logo Free5e** (`assets/images/Free5e-Logo-Gold-Ring.png`) a **Free5e Compatible loga** | „Free5e Logo © 2025 by Dale Critchley is licensed under CC BY 4.0“; použití „without implying endorsement or affiliation“ | `Free5e Compatible Logos/README.md` | ⚠️ autorsky CC BY 4.0; **ochranná známka / politika jména „Free5e“ neověřena** (web 403). Ve fixture nepoužito |
 | **Atkinson Hyperlegible Next / Mono** (TTF/OTF/WOFF2) | SIL OFL 1.1, © 2020 Braille Institute; **Reserved Font Names „ATKINSON“ a „HYPERLEGIBLE“** | `assets/fonts/atkinson_hyperlegible/OFL.md` (+ PDF licence); stránka brailleinstitute.org/freefont: „Free for personal use and all commercial applications“, odkaz na EULA (EULA nestaženo) | ✅ vkládání do PDF OK; **upravené fonty nesmí nést RFN** |
@@ -91,8 +91,8 @@ distribuční soubory ani jejich licence tím nejsou ověřeny.
 
 **Neověřeno (⛔ pro cs-CZ):** finální publikované PDF Character's Codex /
 Conductor's Companion / Monstrous Manuscript, deníky a listy postav, „companions“,
-originální ilustrace a sazba (layout InDesign apod.), dokument s licencemi
-ilustrací, politika ochranné známky. Platební brány ani přihlášení **jsme
+sazba (layout InDesign apod.), dokument s licencemi ilustrací (ilustrace v repu
+bereme dle D-14 jako CC BY 4.0), politika ochranné známky. Platební brány ani přihlášení **jsme
 neobcházeli** a nic nekupovali.
 
 ## 5. Workflow pro externí materiály (návrh)

@@ -3,7 +3,7 @@
 <!-- markdownlint-disable line-length -->
 
 **Stav:** přeloženo 0 % (`make l10n-status`). Implementovány jsou nástroje
-(inventura, diff, stav, validace, build, QA) a prázdné schéma glosáře a TM.
+(inventura, diff, stav, validace, build, QA), prázdný glosář a prázdná TM.
 Žádný text knih ani glosáře se nepřekládal.
 
 ## 1. Rozložení v repozitáři
@@ -11,13 +11,13 @@
 | Cesta | Co | Upstreamová konvence? |
 |---|---|---|
 | `cs-CZ/` | jazykový adresář: `cspell.config.yaml`, `dictionary.txt`, `attributes.adoc`, `README.md`, generovaný `STATUS.md` | ano (TRANSLATION_GUIDE) |
-| `cs-CZ/<Kniha>/` | **zatím neexistuje** – vznikne po rozhodnutí o názvu (DECISIONS D-03) | ano |
+| `cs-CZ/glossary.csv` | **prázdný** sdílený glosář (`Term,Usage & Notes,cs-CZ,Status`, jako de-DE) | ano (de-DE) |
+| `cs-CZ/<Kniha>/` | **zatím neexistuje** – adresář a hlavní soubor česky (ASCII), kapitoly zrcadlí en-US (D-03); volitelně `glossary.csv` s výjimkami knihy | ano |
 | `localization/fixtures/cs-CZ/TEST_Cestina_Fixture/` | izolovaný syntetický testovací dokument (`fixture: true`) | struktura ano, umístění lokální |
 | `assets/images/TEST_Cestina_Fixture/` | ilustrace fixture (vlastní SVG/PNG, CC0) | ano (`assets/images/<main_file>/`) |
 | `localization/config/` | `l10n.json` (baseline, TM, politiky), `local-books.json` (fixture), `toolchain.lock.json`, `known-upstream-issues.json` | lokální |
-| `localization/glossary/en-cs.glossary.csv` | **prázdný** glosář (jen hlavička) | lokální |
 | `localization/tm/cs-CZ.tm.jsonl` | **prázdná** TM | lokální |
-| `localization/schemas/` | JSON Schema řádku glosáře a záznamu TM | lokální |
+| `localization/schemas/tm.schema.json` | JSON Schema záznamu TM | lokální |
 | `localization/patches/convert-files/` | navržené opravy upstreamových skriptů (aplikují se jen na kopii v `build/`) | lokální |
 | `tools/l10n/` | Python CLI (jen stdlib) + testy | lokální |
 | `Makefile` | vstupní body `make l10n-*` | lokální |
@@ -58,8 +58,8 @@ Baseline je `bebd629c…` (`localization/config/l10n.json`).
   záznam je **stale** a nepočítá se do pokrytí, dokud ho člověk nezreviduje.
 - Přejmenovaný nadpis = nové ID → diff ho nahlásí jako `renamed`. Starý záznam
   TM se přemapuje až po revizi.
-- **Návrh politiky (D-02):** české soubory zrcadlí en-US cesty a každý český
-  nadpis nese explicitně anglický anchor `{#…}`. Důvody: (1) auto-id z českého
+- **Politika (D-02, schváleno):** kapitoly a soubory zrcadlí en-US cesty (D-03) a každý
+  český nadpis nese explicitně anglický anchor `{#…}`. Důvody: (1) auto-id z českého
   nadpisu obsahuje diakritiku (`Tabulky_široká_tabulka`), (2) odkazy v textu se
   nemusí přepisovat, (3) párová validace může sekce mapovat 1:1. Kontroluje to
   `pairs.compare` (`PAIR-ID`).
@@ -92,7 +92,7 @@ z `known-upstream-issues.json`), `make l10n-validate-strict` (cokoli = chyba).
 
 **Párová kontrola EN↔CS** (`free5e_l10n pair <en.md> <cs.md>`, zatím bez
 reálných párů): čísla (české formáty `1 000`, `2,5` se normalizují), kostky
-(`2d6` ≡ `2k6`, rozhodnutí D-04), úrovně nadpisů a explicitní anglické ID,
+(v češtině jen `2k6`, D-04), převedené jednotky (`PAIR-UNITS`, D-05: 5 ft = 1,5 m, 1 míle = 1,5 km, 1 lb = 0,5 kg), úrovně nadpisů a explicitní anglické ID,
 cíle odkazů, obrázky, tvar tabulek, klíče a čísla metadat, zalomení stránek /
 rámečky / notitle, počet tučných štítků statbloků (warning).
 
@@ -110,18 +110,22 @@ rámečky / notitle, počet tučných štítků statbloků (warning).
 
 ## 5. Terminologie (strategie)
 
-1. Zdrojem pravdy je en-US text Free5e (CC BY 4.0) a **prázdný** glosář
-   `en-cs.glossary.csv`; inventura dává pro každý termín `en_source_ref`.
+1. Zdrojem pravdy je en-US text Free5e (CC BY 4.0) a **jednotný** glosář pro
+   všechny knihy `cs-CZ/glossary.csv` (formát jako de-DE + sloupec `Status`). Kniha
+   (pravidla, příběhová kniha, scénář) může mít vlastní `cs-CZ/<Kniha>/glossary.csv`,
+   který sdílené termíny přepíše jen pro ni (`free5e_l10n/glossary.py`). Inventura dává
+   ID sekcí, kde se termín vyskytuje (zapsat do `Usage & Notes`).
 2. Kandidáti termínů: nejdřív jádro (vlastnosti, dovednosti, stavy, povolání,
    jednotky, UI popisky), pak kouzla a předměty (z metadat).
 3. **Nekopírovat** bez licence texty, překlady, terminologické databáze ani
    glosáře z chráněných českých překladů D&D. Netvrdíme, že je automaticky
    chráněn každý jednotlivý termín; postup je navrhnout vlastní terminologii
-   (`cs_provenance: original`) s odůvodněním a odkazovat jen na licencované
-   nebo schválené reference.
-4. Jen licencované/schválené zdroje (`cc-licensed-source`,
-   `approved-licensed-source`) se smí citovat v `usage_notes`.
-5. Každý termín má stav `proposed → approved` a schvaluje ho člověk.
+   s odůvodněním a odkazovat jen na licencované nebo schválené reference
+   (uvést v `Usage & Notes`).
+4. Každý termín má stav `proposed → approved` a schvaluje ho člověk.
+5. Další fáze (D-16): plnější pipeline po vzoru projektu `jdolba-pdf-localisation`
+   (glosář se zaběhnutými termíny, TM, kontrola konzistence termínů) a další knihy
+   včetně příběhových knih a scénářů – se stejnou strukturou `cs-CZ/<Kniha>/`.
 
 ## 6. Pracovní postup (budoucí)
 
