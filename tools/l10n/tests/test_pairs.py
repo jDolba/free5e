@@ -1,0 +1,93 @@
+"""EN source vs CS target consistency checks.
+
+All sentences below are synthetic test strings written for these tests; they are not
+Free5e text and not translations of it.
+"""
+
+import unittest
+
+from free5e_l10n import pairs
+
+SRC = "#### Test Item\n\nThe box weighs 1,000 lb and costs 2.5 gp. Roll `2d6 + 1`.\n"
+
+
+def codes(issues):
+    return [i.code for i in issues]
+
+
+class NumbersTest(unittest.TestCase):
+    def test_czech_number_formatting_is_accepted(self):
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1 000 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        self.assertEqual(pairs.compare(SRC, tgt, "Item.md", "Item.md"), [])
+
+    def test_changed_number_is_error(self):
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 100 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        self.assertEqual(codes(pairs.compare(SRC, tgt, "Item.md", "Item.md")), ["PAIR-NUMBERS"])
+
+
+class DiceTest(unittest.TestCase):
+    def test_k_notation_accepted_but_changed_dice_is_error(self):
+        ok = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1\u00a0000 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
+        bad = ok.replace("2k6 + 1", "2k8 + 1")
+        self.assertEqual(pairs.compare(SRC, ok, "Item.md", "Item.md"), [])
+        self.assertEqual(codes(pairs.compare(SRC, bad, "Item.md", "Item.md")), ["PAIR-DICE"])
+
+
+class StableIdsTest(unittest.TestCase):
+    def test_target_heading_must_keep_source_anchor_as_explicit_id(self):
+        src = "# Spells\n\n## Fire Bolt\n\nText.\n"
+        ok = "# Kouzla {#Spells_spells}\n\n## Ohnivá střela {#Spells_fire_bolt}\n\nText.\n"
+        no_id = "# Kouzla {#Spells_spells}\n\n## Ohnivá střela\n\nText.\n"
+        wrong_level = "# Kouzla {#Spells_spells}\n\n### Ohnivá střela {#Spells_fire_bolt}\n\nText.\n"
+        self.assertEqual(pairs.compare(src, ok, "Spells.md", "Spells.md"), [])
+        self.assertEqual([(i.code, i.line) for i in pairs.compare(src, no_id, "Spells.md", "Spells.md")], [("PAIR-ID", 3)])
+        self.assertEqual(codes(pairs.compare(src, wrong_level, "Spells.md", "Spells.md")), ["PAIR-HEADINGS"])
+
+
+class LinksImagesTablesTest(unittest.TestCase):
+    SRC = ("# Rules\n\nSee [Conditions](../A_Appendix/Conditions.md#Conditions_prone) and [site](https://example.org).\n\n"
+           "![Map](../../../assets/images/X/map.png)\n\n| A | B |\n|---|---|\n| x | y |\n")
+    OK = ("# Pravidla {#Rules_rules}\n\nViz [Stavy](../A_Appendix/Conditions.md#Conditions_prone) a [web](https://example.org).\n\n"
+          "![Mapa](../../../assets/images/X/map.png)\n\n| A | B |\n|---|---|\n| x | y |\n")
+
+    def test_identical_targets_pass(self):
+        self.assertEqual(pairs.compare(self.SRC, self.OK, "Rules.md", "Rules.md"), [])
+
+    def test_changed_or_lost_link_is_error(self):
+        bad = self.OK.replace("#Conditions_prone", "#Conditions_lezici")
+        self.assertEqual(codes(pairs.compare(self.SRC, bad, "Rules.md", "Rules.md")), ["PAIR-LINKS"])
+
+    def test_lost_image_is_error(self):
+        bad = self.OK.replace("![Mapa](../../../assets/images/X/map.png)", "Mapa")
+        self.assertEqual(codes(pairs.compare(self.SRC, bad, "Rules.md", "Rules.md")), ["PAIR-IMAGES"])
+
+    def test_table_shape_change_is_error(self):
+        bad = self.OK.replace("| x | y |", "| x | y |\n| z | w |")
+        self.assertEqual(codes(pairs.compare(self.SRC, bad, "Rules.md", "Rules.md")), ["PAIR-TABLES"])
+
+
+class MetadataAndMarkersTest(unittest.TestCase):
+    SRC = ('#### Spark\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
+           "**Range:** 60 feet\n\n<<<\n\n<!-- style:sidebar -->\n> **Box** \\\n> text\n")
+    OK = ('#### Jiskra {#Spark_spark}\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
+          "**Dosah:** 60 stop\n\n<<<\n\n<!-- style:sidebar -->\n> **Rámeček** \\\n> text\n")
+
+    def test_ok(self):
+        self.assertEqual(pairs.compare(self.SRC, self.OK, "Spark.md", "Spark.md"), [])
+
+    def test_metadata_value_change_is_error(self):
+        bad = self.OK.replace('spell_level]:- "0"', 'spell_level]:- "1"')
+        self.assertIn("PAIR-METADATA", codes(pairs.compare(self.SRC, bad, "Spark.md", "Spark.md")))
+
+    def test_lost_page_break_or_sidebar_is_error(self):
+        bad = self.OK.replace("<<<\n", "").replace("<!-- style:sidebar -->\n", "")
+        self.assertEqual(codes(pairs.compare(self.SRC, bad, "Spark.md", "Spark.md")), ["PAIR-MARKERS"])
+
+    def test_lost_statblock_label_is_warning(self):
+        bad = self.OK.replace("**Dosah:** 60 stop", "Dosah 60 stop")
+        got = pairs.compare(self.SRC, bad, "Spark.md", "Spark.md")
+        self.assertEqual([(i.code, i.severity) for i in got], [("PAIR-LABELS", "warning")])
+
+
+if __name__ == "__main__":
+    unittest.main()
