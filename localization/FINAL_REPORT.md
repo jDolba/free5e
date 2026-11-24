@@ -24,7 +24,7 @@ Datum: 2026-11-24 · Repo: `/home/jdolba/Projects/jdolba-free5e-cscz` · větev
 | Příkaz | Výsledek |
 |---|---|
 | `docker pull blalasaadri/free5e-conversion-base:latest` | digest `sha256:4263dd34…f12d` (pinnuto) |
-| `make l10n-test` | 76 testů OK |
+| `make l10n-test` | 84 testů OK |
 | `make l10n-validate` | rc 0 (3 známé upstream chyby, 0 nových) |
 | `make l10n-autoid-oracle` | 1735 nadpisů, 0 neshod |
 | `make l10n-build-en-all-formats` | 4/4 knihy, každý krok rc 0 (7 min 57 s) |
@@ -84,9 +84,27 @@ bd6cd9f1 Auto-id oracle against real kramdoc output; fix inline <a id> heading a
 6a53f029 QA: fixture PDF must keep the Czech en dash
 b8b90317 Fix markdownlint findings (fixture heading increment, code span in docs)
 cfef7971 Validator: anchor equal to a section title is a warning (Asciidoctor title fallback)
+f8105a36 Add verification report and final report (builds, reproducibility, QA, limits)
+a96d20ad Dice in Czech use k notation (owner decision D-04)
+a896537c Metric units in Czech text (owner decision D-05)
+448cf54f Layered glossary in the upstream de-DE style: cs-CZ/glossary.csv + per-book overrides
+356ccf65 Docs: record owner decisions (stable IDs, naming, k dice, metric, illustrations CC BY, layered glossary, next-phase pipeline)
 ```
 
-(+ závěrečný commit s VERIFICATION.md a touto zprávou.)
+(+ commit s aktualizací těchto zpráv.)
+
+## Rozhodnutí vlastníka (2026-11-24) a jejich zapracování
+
+- Stabilní ID (D-02) – vynucuje `PAIR-ID`.
+- Pojmenování (D-03): adresář a hlavní soubor knihy česky (ASCII), kapitoly zrcadlí en-US;
+  platí i pro budoucí příběhové knihy a scénáře.
+- Kostky `k` (D-04) – `CS-DICE` + párová kontrola.
+- Metrické jednotky (D-05) – `PAIR-UNITS` (5 ft = 1,5 m, 1 míle = 1,5 km, 1 lb = 0,5 kg,
+  1 palec = 2,5 cm, 1 galon = 4 l) a `CS-UNITS`.
+- Ilustrace CC BY 4.0 jako text (D-14).
+- Glosář (D-15): sdílený `cs-CZ/glossary.csv` + volitelný `cs-CZ/<Kniha>/glossary.csv`
+  (formát jako de-DE + `Status`), loader `free5e_l10n/glossary.py`, kontrola v `make l10n-validate`.
+- Další fáze (D-16): plná pipeline po vzoru `jdolba-pdf-localisation` – zatím jen zaznamenáno.
 
 ## Nalezené upstream problémy
 
@@ -127,8 +145,8 @@ review byla doplněna ochrana cest (`pathsafety.py`).
 
 ## Blokující body a limity
 
-- ⛔ Licence jednotlivých ilustrací (dokument s licencemi není v repu, web 403) – český
-  derivát zatím bez oficiálních ilustrací, obálky a loga.
+- Ilustrace: rozhodnutím vlastníka (D-14) bereme jako CC BY 4.0 jako text; atribuce
+  umělců povinná. Zbytkové riziko: per-image licence nejsou v repu doloženy.
 - ⛔ Politika jména/ochranné známky „Free5e“ neověřena.
 - ⛔ Publikovaná „finální“ PDF a materiály mimo repo (deníky/listy postav, companions,
   sazba) neověřeny; jediné stažené PDF je veřejný GitHub release téže pipeline.
@@ -140,4 +158,6 @@ review byla doplněna ochrana cest (`pathsafety.py`).
 - `--assets referenced` není bajtově totožné s CI workspace (výstupy ano, pokud se odkazované
   soubory správně detekují); `--assets full` je k dispozici, ale nebyl spuštěn (3,6 GB na krok).
 - Kontrola pravopisu cspell (`cs-CZ/cspell.config.yaml`) lokálně nespuštěna.
-- Rozhodnutí D-02 až D-05 a D-13 čekají na vlastníka ([DECISIONS.md](./DECISIONS.md)).
+- Rozhodnuto vlastníkem: D-02 stabilní ID, D-03 princip pojmenování, D-04 kostky `k`, D-05 metrické
+  jednotky, D-14 ilustrace CC BY, D-15 vrstvený glosář. Čeká: konkrétní názvy knih,
+  převodní koeficienty D-05, D-13 (CC0 fixture), D-16 plná pipeline ([DECISIONS.md](./DECISIONS.md)).

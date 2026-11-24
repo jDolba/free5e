@@ -2,16 +2,18 @@
 
 <!-- markdownlint-disable line-length -->
 
-Všechny výsledky níže jsou ze skutečného běhu na tomto stroji. Logy, manifesty a
+Všechny výsledky níže jsou ze skutečného běhu na tomto stroji. Fixture byl po rozhodnutích
+D-04/D-05 (kostky `k`, metrické jednotky) znovu sestaven, zkontrolován a ověřen na
+reprodukovatelnost (`build/logs/fixture-rerun.log`). Logy, manifesty a
 PNG jsou v `build/` (ignorováno gitem, zůstává na disku).
 
 ## 1. Testy a validace
 
 | Příkaz | Výsledek |
 |---|---|
-| `make l10n-test` | **76 testů OK** (stdlib unittest; vč. negativních testů syntaxe, čísel/kostek, odkazů, struktury, cest) |
-| Test-first důkazy | `build/logs/tdd/INDEX.tsv` – 100 běhů: RED s očekávaným selháním 44×, GREEN 49×, characterization 2× (`mdparse.py` vznikl před požadavkem test-first). **5 běhů nesplnilo očekávání a jsou ponechány v logu:** `020` (první GREEN – špatné pořadí sekcí), `028` (GREEN kolidoval se starším testem), `033` (RED nic netestoval – editace testu se neaplikovala), `035`×2 (špatný selektor testů) |
-| `make l10n-validate` | rc=0: 3 chyby, všechny v `known-upstream-issues.json` (upstream), 0 nových; 6× `LNK-ANCHOR-TITLE` (warning), 4× `IMG-REMOTE` (info) |
+| `make l10n-test` | **84 testů OK** (stdlib unittest; vč. negativních testů syntaxe, čísel/kostek, odkazů, struktury, cest) |
+| Test-first důkazy | `build/logs/tdd/INDEX.tsv` – 119 běhů: RED s očekávaným selháním 49×, GREEN 57×, characterization 2× (`mdparse.py` vznikl před požadavkem test-first). **11 běhů nesplnilo očekávání a jsou ponechány v logu:** `020` (první GREEN – špatné pořadí sekcí), `028` (GREEN kolidoval se starším testem), `033` (RED nic netestoval – editace testu se neaplikovala), `035`×2 (špatný selektor testů), `049`×4 a `050`×2 (starší testovací data psala `2d6`/stopy – po rozhodnutí D-04/D-05 se změnila specifikace, data opravena) |
+| `make l10n-validate` | rc=0: 3 chyby, všechny v `known-upstream-issues.json` (upstream), 0 nových; 6× `LNK-ANCHOR-TITLE` (warning), 4× `IMG-REMOTE` (info); `cs-CZ/glossary.csv` formát OK (0 termínů) |
 | `make l10n-autoid-oracle` | **1735 nadpisů** (CC 1197, Conductor's Companion 475, Monstrous Manuscript 12, Migration Guide 37, fixture 14): **0 neshod** mezi emulací ID a skutečným výstupem kramdoc |
 | markdownlint-cli2 0.18.1 (upstream `.markdownlint-cli2.yaml`) na všech přidaných `.md` | 0 chyb (spuštěno přes `npx`, cache v `~/.npm`, nic se neinstalovalo do projektu) |
 | `make l10n-status` | 0 z 1747 sekcí (0 z 189 786 slov), fixture vyloučen |
@@ -29,8 +31,8 @@ HEAD bajtově shodné s baseline `bebd629c` (`git diff --stat bebd629c b8b90317 
 | en-US Conductor's Companion | vše rc=0 | 154 str., 6 338 042 B, `3885006640b24c79…` | 92 s |
 | en-US Monstrous Manuscript | vše rc=0 | 12 str., 3 227 172 B, `5a6ca01e840ce765…` | 27 s |
 | en-US 5e Migration Guide | vše rc=0 | 18 str., 878 034 B, `52b01b10a9100027…` | 19 s |
-| cs-CZ TEST fixture (upstream skripty) | validate, pdf, html, epub, docbook, docx, odt rc=0 | 13 str., A4, 175 342 B, `7b9715ff75f30eec…` | 9 s |
-| cs-CZ TEST fixture (`--scripts patched`) | totéž, rc=0 | 13 str., 175 255 B, `0c3986db86f848a4…` | 9 s |
+| cs-CZ TEST fixture (upstream skripty) | validate, pdf, html, epub, docbook, docx, odt rc=0 | 13 str., A4, 175 266 B, `a6f0dc82de954ec3…` | 8 s |
+| cs-CZ TEST fixture (`--scripts patched`) | totéž, rc=0 | 13 str., 175 179 B, `9a45dfd07987baa4…` | 8 s |
 
 Výstupy: `build/out/<lang>/<kniha>/<formát>/`, fixture s patchem `build/out-patched/…`.
 Manifesty se sha256 všech vstupů a výstupů: `build/out/manifest/*.json`,
@@ -42,7 +44,7 @@ Manifesty se sha256 všech vstupů a výstupů: `build/out/manifest/*.json`,
 |---|---|
 | `make l10n-repro BOOK=TEST_Cestina_Fixture FORMATS=pdf,html,epub,docx` | **reprodukovatelné: 52/52 souborů shodných** (adoc, docbook, docx, epub, html, pdf) – `build/repro-report-fixture.json` |
 | `make l10n-repro BOOK=Characters_Codex FORMATS=pdf,html` | **reprodukovatelné: 651/651 souborů shodných** – `build/repro-report-cc.json` |
-| Navíc: `build/out` (jiný HEAD, jiný work dir) vs. `build/repro-1` vs. `build/repro-2` | CC PDF `180245949518fa80…` a HTML `3ac56f712dbfea52…` shodné ve všech třech, fixture PDF i EPUB také |
+| Navíc: `build/out` (jiný HEAD, jiný work dir) vs. `build/repro-1` vs. `build/repro-2` | CC PDF `180245949518fa80…` a HTML `3ac56f712dbfea52…` shodné ve všech třech |
 
 Proč to vychází a kde je přesně nedeterminismus:
 
