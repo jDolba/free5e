@@ -200,6 +200,27 @@ def cmd_qa(a) -> int:
     return qa.main(a)
 
 
+def cmd_oracle(a) -> int:
+    from . import qa
+    from .pathsafety import safe_build_path
+
+    root = repo_root()
+    out_base = safe_build_path(root, a.out)
+    results, rc = [], 0
+    for b in _select(a):
+        adoc = out_base / b.language / b.book_main_file / "adoc"
+        if not adoc.exists():
+            print(f"{b.key:36} SKIP (no {adoc.relative_to(root)}; build it first)", file=sys.stderr)
+            continue
+        o = qa.autoid_oracle(root, b, adoc)
+        results.append(o)
+        print(f"{b.key:36} headings={o['headings_compared']:5} files={o['files']:4} mismatching_files={o['mismatching_files']}", file=sys.stderr)
+        rc |= 1 if o["mismatching_files"] else 0
+    if a.json:
+        _print_json(results, a.json)
+    return rc
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="free5e_l10n", description="Free5e cs-CZ localization scaffold tools")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -268,6 +289,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--qa-dir", default="build/qa")
     s.add_argument("--pages", default="", help="comma separated 1-based pages to render (default: auto)")
     s.set_defaults(fn=cmd_qa)
+
+    s = sub.add_parser("oracle", help="compare inventory anchors with ids in real kramdoc output (build/out/.../adoc)")
+    sel(s)
+    s.add_argument("--out", default="build/out")
+    s.add_argument("--json")
+    s.set_defaults(fn=cmd_oracle)
 
     a = p.parse_args(argv)
     return a.fn(a)

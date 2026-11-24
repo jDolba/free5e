@@ -75,7 +75,7 @@ def book_anchors(docs) -> set[str]:
     out: set[str] = set()
     for doc in docs:
         for h in doc.headings:
-            out.add(h.auto_id if h.explicit_id is None else h.explicit_id)
+            out.add(h.anchor)
             out.update(h.inline_anchors)
         out.update(mdparse.INLINE_ANCHOR_RE.findall(doc.text))
     return out

@@ -281,3 +281,49 @@ def main(a) -> int:
         if p.get("unembedded_fonts") or p.get("expected_strings_missing") or p.get("replacement_chars") or h.get("expected_strings_missing"):
             rc = 1
     return rc
+
+
+# ---------------------------------------------------------------- auto-id oracle
+_ADOC_ID_RE = re.compile(r"^\[(?:[a-z]+)?(?:#([^\].,%]+)[^\]]*|,?id=([^\],]+)[^\]]*)\]\s*$")
+
+
+def adoc_heading_ids(adoc: str) -> list[str]:
+    """IDs that kramdoc attached to section titles in generated AsciiDoc."""
+    out = []
+    pending = None
+    for line in adoc.splitlines():
+        m = _ADOC_ID_RE.match(line)
+        if m:
+            pending = m.group(1) or m.group(2)
+            continue
+        if line.startswith("[") and line.endswith("]") and pending:
+            continue  # other block attribute lines between id and title
+        if pending and re.match(r"^=+ \S", line):
+            out.append(pending)
+        pending = None
+    return out
+
+
+def autoid_oracle(root: Path, book, adoc_dir: Path) -> dict:
+    """Compare inventory anchors (our kramdoc emulation) with ids in real kramdoc output."""
+    from . import inventory
+
+    inv = inventory.inventory_book(root, book)
+    ours: dict[str, list[str]] = {}
+    for s in inv["sections"]:
+        if s["anchor"] != "__preamble":
+            ours.setdefault(s["path"], []).append(s["anchor"])
+    mismatches = []
+    compared = 0
+    for path, anchors in ours.items():
+        rel = Path(path).relative_to(book.book_directory).with_suffix(".adoc")
+        f = adoc_dir / rel
+        if not f.exists():
+            mismatches.append({"path": path, "error": "no generated adoc"})
+            continue
+        real = adoc_heading_ids(f.read_text(encoding="utf-8"))
+        compared += len(anchors)
+        if real != anchors:
+            mismatches.append({"path": path, "ours": anchors, "kramdoc": real})
+    return {"book": book.key, "headings_compared": compared, "files": len(ours), "mismatching_files": len(mismatches),
+            "mismatches": mismatches[:50]}

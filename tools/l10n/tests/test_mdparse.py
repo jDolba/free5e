@@ -4,7 +4,7 @@ NOTE (honesty): mdparse.py was written *before* the test-first requirement was
 introduced, so these tests were not run RED first. They are recorded as
 "characterization" in build/logs/tdd/INDEX.tsv. Expected auto-ids below were taken
 from real kramdoc 2.1.1 output in the upstream Docker image (see
-build/logs/autoid-oracle.log, produced by `make l10n-autoid-oracle`).
+build/logs/autoid-oracle.json, produced by `make l10n-autoid-oracle`).
 """
 
 import unittest
@@ -34,6 +34,12 @@ class AutoIdTest(unittest.TestCase):
         doc = mdparse.parse("## Empty Body (18th Level)\n\n## Character's Codex\n", "Adept.md")
         self.assertEqual(doc.headings[0].anchor, "Adept_empty_body_18th_level")
         self.assertEqual(doc.headings[1].anchor, "Adept_characters_codex")
+
+    def test_bug_inline_html_anchor_in_heading_becomes_heading_id(self):
+        # Bug found by the auto-id oracle on 5e_Migration_Guide.md: kramdoc uses
+        # '## <a id="class-name-changes"></a>Class Name Changes' -> [#class-name-changes]
+        doc = mdparse.parse('## <a id="class-name-changes"></a>Class Name Changes\n', "5e_Migration_Guide.md")
+        self.assertEqual(doc.headings[0].anchor, "class-name-changes")
 
 
 class StructureTest(unittest.TestCase):

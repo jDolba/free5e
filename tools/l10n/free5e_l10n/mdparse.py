@@ -115,7 +115,8 @@ class Heading:
 
     @property
     def anchor(self) -> str:
-        return self.explicit_id or self.auto_id
+        # kramdoc: explicit {#id} wins, then an inline <a id="..."></a> in the heading, then auto-id
+        return self.explicit_id or (self.inline_anchors[0] if self.inline_anchors else None) or self.auto_id
 
 
 @dataclass
@@ -285,7 +286,9 @@ def parse(text: str, path: str = "<memory>") -> MdDoc:
             anchors = INLINE_ANCHOR_RE.findall(htext)
             raw_text = markdown_inline_to_raw_text(htext)
             auto = kramdoc_auto_id(raw_text, prefix)
-            if auto in seen_ids:
+            if explicit or anchors:
+                pass  # kramdoc does not generate (or record) an auto-id for these headings
+            elif auto in seen_ids:
                 seen_ids[auto] += 1
                 auto = f"{auto}_{seen_ids[auto]}"
             else:

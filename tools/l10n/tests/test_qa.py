@@ -63,5 +63,15 @@ class ExpectedStringsTest(unittest.TestCase):
         self.assertEqual(qa.missing_expected("1 Obsah\n", ["Obsah"]), [])
 
 
+class AutoIdOracleTest(unittest.TestCase):
+    def test_heading_ids_are_read_from_generated_asciidoc(self):
+        adoc = "[appendix]\n[#Conditions_conditions]\n== Conditions\n\n[#Conditions_prone.role]\n=== Prone\n\n[id=A_b.c]\n=== X\n\ntext [#not_heading]\n"
+        self.assertEqual(qa.adoc_heading_ids(adoc), ["Conditions_conditions", "Conditions_prone", "A_b.c"])
+
+    def test_bug_discrete_heading_ids_are_read(self):
+        # Bug: oracle missed "[discrete#id]" (kramdoc marks headings that skip a level as discrete).
+        self.assertEqual(qa.adoc_heading_ids("[discrete#Pravidla_x]\n==== X\n"), ["Pravidla_x"])
+
+
 if __name__ == "__main__":
     unittest.main()

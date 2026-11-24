@@ -14,7 +14,7 @@ PORT      ?= 8765
 
 .PHONY: l10n-help l10n-setup l10n-toolchain-versions l10n-test l10n-validate l10n-validate-strict \
         l10n-inventory l10n-diff l10n-status l10n-status-md l10n-build l10n-build-en l10n-build-en-all-formats \
-        l10n-build-fixture l10n-build-fixture-patched l10n-repro l10n-qa l10n-serve-html
+        l10n-build-fixture l10n-build-fixture-patched l10n-repro l10n-qa l10n-autoid-oracle l10n-serve-html
 
 l10n-help:
 	@grep -E '^l10n-[a-z-]+:.*##' Makefile | sed 's/:.*##/\t/' | column -t -s "$$(printf '\t')"
@@ -71,6 +71,9 @@ l10n-repro: ## build BOOK twice (build/repro-1, build/repro-2) and compare hashe
 l10n-qa: ## PDF/HTML QA + PNG pages/contact sheets -> build/qa/<lang>/<book>/
 	$(L10N) qa
 	-$(L10N) qa --book TEST_Cestina_Fixture --out build/out-patched --qa-dir build/qa-patched
+
+l10n-autoid-oracle: ## check stable-ID emulation against real kramdoc ids of built books
+	$(L10N) oracle --json build/logs/autoid-oracle.json
 
 l10n-serve-html: ## serve build/out on http://127.0.0.1:$(PORT)/ (loopback only)
 	cd build/out && $(PY) -m http.server --bind 127.0.0.1 $(PORT)
