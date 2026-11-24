@@ -15,7 +15,7 @@ Tato kapitola obsahuje **vymyšlená** testovací pravidla. Nejsou to pravidla F
 | Hod `1d20` | Výsledek | Poznámka |
 |:---:|:---|:---|
 | 1 | Kritické selhání | Dlouhé slovo: nejneobhospodařovávatelnějšími |
-| 2–19 | Běžný výsledek | Přičti 2,5 bodu (zaokrouhli dolů) |
+| 2&#8211;19 | Běžný výsledek | Přičti 2,5 bodu (zaokrouhli dolů) |
 | 20 | Kritický úspěch | Hoď `2k6` navíc (zápis „k&#8220; se testuje) |
 
 ## Ilustrace

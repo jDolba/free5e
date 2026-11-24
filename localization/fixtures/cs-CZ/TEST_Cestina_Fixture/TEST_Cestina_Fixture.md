@@ -6,7 +6,7 @@ lang: cs
 toc: true
 toclevels: 3
 ---
-# TEST – Česká zkušební kniha (není překlad Free5e)
+# TEST &#8211; Česká zkušební kniha (není překlad Free5e)
 
 [**Úvod**](./01_Uvod/Uvod.md)
 

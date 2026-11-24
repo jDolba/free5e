@@ -59,6 +59,14 @@ class SingleFileSyntaxTest(unittest.TestCase):
         self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
         self.assertEqual(validate.check_text(bad, "x/T.md", language="en-US"), [])
 
+    def test_bug_czech_en_dash_becomes_em_dash(self):
+        # Found by fixture PDF/HTML review: kramdoc writes U+2013 as "--", which Asciidoctor
+        # renders as an EM dash (U+2014). Czech needs the en dash; the entity survives.
+        bad = "# T\n\nPomlčka – test.\n"
+        good = "# T\n\nPomlčka &#8211; test.\n"
+        self.assertEqual([(i.code, i.severity) for i in validate.check_text(bad, "x/T.md", language="cs-CZ")], [("CS-DASH", "warning")])
+        self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
+
 
 # ---------------------------------------------------------------- book level
 import tempfile  # noqa: E402
