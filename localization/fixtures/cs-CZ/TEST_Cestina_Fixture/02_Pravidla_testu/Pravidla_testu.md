@@ -44,7 +44,7 @@ ___
 
 ## Kouzlo: Testovací jiskra
 
-#### Testovací jiskra
+### Testovací jiskra
 <!-- markdownlint-disable link-image-reference-definitions -->
 [_metadata_:spell_name]:- "Testovací jiskra"
 [_metadata_:spell_school]:- "evocation"

@@ -85,7 +85,8 @@ z `known-upstream-issues.json`), `make l10n-validate-strict` (cokoli = chyba).
 | IMG-FILE, IMG-REMOTE | lokální obrázek existuje; vzdálený = info | síťová závislost + licence |
 | STR-MAIN, STR-LANG, STR-PREFACE, STR-APPENDIX, STR-APPENDIX-LEVEL | pravidla struktury z TRANSLATION_GUIDE, `lang` ve front matter, přílohy začínají `##` | jinak `invalid part` |
 | CS-ADMONITION | český marker admonice (`**Poznámka:**`) | kramdoc pozná jen anglické `Note:` …; popisek se lokalizuje v `attributes.adoc` |
-| CS-QUOTES | české zavírací uvozovky U+201C/U+2018 | kramdoc je převede na neuzavřený AsciiDoc markup `"\``; psát `&#8220;`/`&#8216;` |
+| CS-QUOTES | české zavírací uvozovky U+201C/U+2018 | kramdoc je převede na neuzavřený AsciiDoc markup (uvozovka + zpětný apostrof); psát `&#8220;`/`&#8216;` |
+| CS-DASH (warning) | česká pomlčka U+2013 | kramdoc ji zapíše jako `--` a Asciidoctor vykreslí dlouhou pomlčku (em dash); psát `&#8211;` |
 
 **Párová kontrola EN↔CS** (`free5e_l10n pair <en.md> <cs.md>`, zatím bez
 reálných párů): čísla (české formáty `1 000`, `2,5` se normalizují), kostky
