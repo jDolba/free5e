@@ -70,6 +70,19 @@ class StagingTest(unittest.TestCase):
         self.assertEqual(plan["assets_mode"], "referenced")
 
 
+class BugSvgPngSiblingTest(unittest.TestCase):
+    def test_png_sibling_of_referenced_svg_is_staged(self):
+        # Bug: CC EPUB failed (epubcheck RSC-007) because asciidoc-to-epub.sh rewrites
+        # every '.svg' to '.png', but referenced-assets staging copied only the .svg.
+        root = Path(tempfile.mkdtemp())
+        for rel, text in {"xx-XX/B/B.md": "# B\n\n![qr](../../assets/images/qr/code.svg)\n",
+                          "assets/images/qr/code.svg": "<svg/>", "assets/images/qr/code.png": "PNG"}.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        book = Book(language="xx-XX", date_format="%d", book_directory="xx-XX/B", book_main_file="B")
+        self.assertEqual(build.referenced_assets(root, book), ["assets/images/qr/code.png", "assets/images/qr/code.svg"])
+
+
 class PlanTest(unittest.TestCase):
     def test_formats_expand_to_ci_job_graph(self):
         self.assertEqual(build.plan(["pdf", "html"]), ["markdown-to-asciidoc", "asciidoc-to-pdf", "asciidoc-to-html"])

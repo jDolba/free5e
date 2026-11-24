@@ -135,6 +135,8 @@ def referenced_assets(root: Path, book: Book) -> list[str]:
         r = _asset_rel(book.front_image_file)
         if r:
             refs.add(r)
+    # asciidoc-to-epub.sh rewrites every ".svg" to ".png": stage the PNG sibling too
+    refs |= {r[:-4] + ".png" for r in refs if r.endswith(".svg")}
     return sorted(r for r in refs if (root / r).is_file())
 
 
