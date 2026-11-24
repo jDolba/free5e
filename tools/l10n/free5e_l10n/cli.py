@@ -148,6 +148,12 @@ def cmd_validate(a) -> int:
             n_err = sum(1 for i in found if i.severity == "error")
             print(f"{b.key:36} errors={n_err:3} warnings={sum(1 for i in found if i.severity == 'warning'):3} "
                   f"info={sum(1 for i in found if i.severity == 'info'):3}", file=sys.stderr)
+    from . import glossary
+    try:
+        g = glossary.load(root, "cs-CZ")
+        print(f"cs-CZ/glossary.csv: {len(g)} terms OK", file=sys.stderr)
+    except glossary.GlossaryError as exc:
+        issues.append(validate.Issue("GLOSSARY", "error", "cs-CZ/glossary.csv", 0, str(exc)))
     for i in issues:
         if i.severity != "info" or a.verbose:
             print(i)

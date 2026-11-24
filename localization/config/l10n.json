@@ -4,11 +4,12 @@
   "baseline_rev": "bebd629c26d362952cd5ab7db192a8fa7b176a65",
   "baseline_note": "upstream wyrmworkspublishing/free5e main at fork time (2026-11-24); newest release tag 2025-11-24 = 4df7487ee83aa319cc2af51fee7493c4cb4fb75f",
   "tm_file": "localization/tm/cs-CZ.tm.jsonl",
-  "glossary_file": "localization/glossary/en-cs.glossary.csv",
+  "glossary_file": "cs-CZ/glossary.csv",
   "policy": {
     "number_style": "cs (decimal comma, NBSP thousands)",
     "dice_letters": "k - owner decision D-04 (2026-11-24): 2k6, k20",
     "units": "metric - owner decision D-05 (2026-11-24): 5 ft = 1,5 m; 1 mile = 1,5 km; 1 lb = 0,5 kg; 1 inch = 2,5 cm; 1 gallon = 4 l (conversion factors are a proposal following common Czech game convention)",
     "paths_and_anchors": "owner decision D-02 (2026-11-24): every Czech heading carries the en-US anchor as explicit {#id}"
-  }
+  },
+  "glossary_layering": "shared cs-CZ/glossary.csv + optional <book_directory>/glossary.csv overriding per book (de-DE header convention + Status column)"
 }
