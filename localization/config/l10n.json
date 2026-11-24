@@ -1,0 +1,13 @@
+{
+  "source_language": "en-US",
+  "target_language": "cs-CZ",
+  "baseline_rev": "bebd629c26d362952cd5ab7db192a8fa7b176a65",
+  "baseline_note": "upstream wyrmworkspublishing/free5e main at fork time (2026-11-24); newest release tag 2025-11-24 = 4df7487ee83aa319cc2af51fee7493c4cb4fb75f",
+  "tm_file": "localization/tm/cs-CZ.tm.jsonl",
+  "glossary_file": "localization/glossary/en-cs.glossary.csv",
+  "policy": {
+    "number_style": "cs (decimal comma, NBSP thousands) - PROPOSAL, see DECISIONS.md",
+    "dice_letters": "dk (accept 2d6 and 2k6) - DECISION PENDING",
+    "paths_and_anchors": "mirror en-US file paths; every heading carries the en-US anchor as explicit {#id} - PROPOSAL"
+  }
+}

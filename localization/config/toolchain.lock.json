@@ -1,0 +1,32 @@
+{
+  "_comment": "Pinned build toolchain for local builds. The image is the upstream CI base image (FROM in .github/convert-files/Dockerfile, tag :latest there); we pin the digest observed on 2026-11-24. Tool versions were read from inside the image (make l10n-toolchain-versions).",
+  "docker_image": "blalasaadri/free5e-conversion-base",
+  "docker_image_tag_upstream": "latest",
+  "docker_image_digest": "sha256:4263dd34ec35ef6b495c7e48f918a09ada5b3154c333c6aad032eb79d167f12d",
+  "docker_image_id": "sha256:01eb88a36f4da01faf43cd16d849954026aff2594a140adb1bc11ec4382b2d3f",
+  "docker_image_created": "2026-09-26T21:15:56Z",
+  "retrieved": "2026-11-24",
+  "tools_in_image": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "ruby": "3.3.8",
+    "asciidoctor": "2.0.26",
+    "asciidoctor-pdf": "2.3.27",
+    "asciidoctor-epub3": "2.3.0",
+    "asciidoctor-reducer": "1.1.2",
+    "kramdown-asciidoc": "2.1.1",
+    "kramdown": "2.4.0",
+    "prawn": "2.4.0",
+    "pdf-core": "0.9.0",
+    "ttfunk": "1.7.0",
+    "prawn-svg": "0.34.2",
+    "pandoc": "3.7.0.2",
+    "node": "v22.22.1",
+    "downdoc": "1.1.0-stable",
+    "dart-sass": "1.105.0",
+    "openjdk": "25.0.4.1",
+    "epubcheck": "bundled in /free5e/epubcheck (version printed in EPUB build log)",
+    "python3": "3.14.4",
+    "git": "2.53.0"
+  },
+  "note_dockerfile_base_drift": "Dockerfile_base pins dart-sass 1.89.2 and epubcheck 5.2.1, but the published image reports dart-sass 1.105.0: the image on Docker Hub was not built from the Dockerfile_base in this commit. We use the image, i.e. what upstream CI actually runs."
+}
