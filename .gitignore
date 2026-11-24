@@ -479,3 +479,9 @@ yarn.lock
 
 # macOS
 **/Icon
+
+# --- cs-CZ localization scaffold (local fork): build outputs, logs, caches ---
+/build/
+/tools/l10n/node_modules/
+__pycache__/
+*.pyc
