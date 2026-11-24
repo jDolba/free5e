@@ -1,5 +1,5 @@
 {
-  "_comment": "Errors present in UNMODIFIED upstream sources at baseline bebd629c (found by `free5e_l10n validate`, 2026-11-24). `make l10n-validate` tolerates exactly these; anything new fails. They are upstream content issues, not fixed here (scope: no edits to upstream books).",
+  "_comment": "Errors present in UNMODIFIED upstream sources at baseline bebd629c (found by `free5e_l10n validate`, 2026-11-24). `make l10n-validate` tolerates exactly these; anything new fails. They are upstream content issues, not fixed here (scope: no edits to upstream books). LNK-ANCHOR-TITLE warnings (6 links like #Dream that Asciidoctor resolves by section title) are not errors.",
   "baseline_rev": "bebd629c26d362952cd5ab7db192a8fa7b176a65",
   "issues": [
     {
@@ -7,42 +7,6 @@
       "path": "en-US/Characters_Codex/03_Creating_a_Character/Classes/Vanguard/Vanguard.md",
       "line": 227,
       "message": "unbalanced inline code backtick(s) in paragraph"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Bard_Spells.md",
-      "line": 105,
-      "message": "anchor not found in book: #Dream"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Sorcerer_Spells.md",
-      "line": 112,
-      "message": "anchor not found in book: #Cloudkill"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Warlock_Spells.md",
-      "line": 65,
-      "message": "anchor not found in book: #Dream"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Wizard_Spells.md",
-      "line": 152,
-      "message": "anchor not found in book: #Cloudkill"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Wizard_Spells.md",
-      "line": 158,
-      "message": "anchor not found in book: #Dream"
-    },
-    {
-      "code": "LNK-ANCHOR",
-      "path": "en-US/Characters_Codex/06_Spellcasting/Spell_Lists/Wizard_Spells.md",
-      "line": 220,
-      "message": "anchor not found in book: #Clone"
     },
     {
       "code": "STR-PREFACE",

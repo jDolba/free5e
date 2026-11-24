@@ -68,9 +68,10 @@ l10n-build-fixture-patched: ## cs-CZ TEST fixture with localization/patches appl
 l10n-repro: ## build BOOK twice (build/repro-1, build/repro-2) and compare hashes
 	$(L10N) repro --book $(BOOK) --formats $(FORMATS)
 
-l10n-qa: ## PDF/HTML QA + PNG pages/contact sheets -> build/qa/<lang>/<book>/
-	$(L10N) qa
-	-$(L10N) qa --book TEST_Cestina_Fixture --out build/out-patched --qa-dir build/qa-patched
+l10n-qa: ## PDF/HTML QA + PNG pages/contact sheets -> build/qa/<lang>/<book>/ (+ build/qa-patched for the patched fixture)
+	@rc=0; ($(L10N) qa) || rc=1; \
+	if [ -d build/out-patched ]; then ($(L10N) qa --book TEST_Cestina_Fixture --out build/out-patched --qa-dir build/qa-patched) || rc=1; fi; \
+	exit $$rc
 
 l10n-autoid-oracle: ## check stable-ID emulation against real kramdoc ids of built books
 	$(L10N) oracle --json build/logs/autoid-oracle.json

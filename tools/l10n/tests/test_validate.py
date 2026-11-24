@@ -167,6 +167,15 @@ class BookLevelTest(unittest.TestCase):
         issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "xx-XX")
         self.assertEqual([(i.code, i.line) for i in issues], [("STR-APPENDIX-LEVEL", 1)])
 
+    def test_bug_anchor_matching_a_heading_title_is_only_a_warning(self):
+        # Bug (false positive) found by checking the built CC HTML: "[Dream](#Dream)" has no id
+        # "Dream", but Asciidoctor resolves <<Dream,Dream>> by section TITLE -> href="#Dream_dream".
+        files = dict(MINI_BOOK)
+        files["xx-XX/Kniha/01_Uvod/Uvod.md"] = files["xx-XX/Kniha/01_Uvod/Uvod.md"].replace("#Stavy_stavy", "#Stavy")
+        root = make_book(files)
+        issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "xx-XX")
+        self.assertEqual([(i.code, i.severity) for i in issues], [("LNK-ANCHOR-TITLE", "warning")])
+
 
 if __name__ == "__main__":
     unittest.main()

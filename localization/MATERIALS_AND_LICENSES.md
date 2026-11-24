@@ -49,7 +49,7 @@ Další jazyky: `de-DE/Codex_der_Charaktere` (338 souborů, převážně kouzla)
 ale markdownové zdroje v en-US odkazují jen **2 lokální obrázky + 4 vzdálené URL**
 (Migration Guide) a obálku/logo (theme). Lokálně sestavené PDF jsou proto
 **převážně textová**. S publikovanými PDF (sazba, ilustrace, obálky) nejsou
-srovnatelná, viz [VERIFICATION.md](./VERIFICATION.md#vernost-vuci-publikovanym-pdf).
+srovnatelná, viz [VERIFICATION.md](./VERIFICATION.md).
 
 ## 3. Licence podle typu materiálu
 
@@ -57,7 +57,7 @@ srovnatelná, viz [VERIFICATION.md](./VERIFICATION.md#vernost-vuci-publikovanym-
 |---|---|---|---|
 | **Text pravidel Free5e** (všechny knihy) | CC BY 4.0, © 2025 Wyrmworks Publishing; vyžaduje atribuční text z `Legal.md` | `LICENSE.md`, `en-US/*/Legal.md`, GitHub licence | ✅ překlad povolen s atribucí |
 | **Zdrojové SRD v textu** | SRD 5.1 (WotC), A5E SRD (EN Publishing), BFRD 1.0 (Kobold Press), Kibbles' CLL, Lazy GM's RD, Lazy GM's Monster Builder RD – vše deklarováno CC BY 4.0 | `en-US/*/Legal.md` | ⚠️ deklarace upstreamu, primární zdroje neověřeny; atribuce se musí převzít do českého `Legal.md` |
-| **Oficiální překlady SRD 5.1** (FR/DE/IT/ES) | CC BY 4.0 (dle TRANSLATION_GUIDE) | odkazy `media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_*.pdf` | ℹ️ **česká verze SRD neexistuje** (žádný odkaz). Komerční české překlady D&D 5e (jiný vydavatel) **nejsou** pod CC – nekopírovat terminologii ani text |
+| **Oficiální překlady SRD 5.1** (FR/DE/IT/ES) | CC BY 4.0 (dle TRANSLATION_GUIDE) | odkazy `media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_*.pdf` | ℹ️ v tomto auditu **nebyla ověřena žádná licencovaná oficiální česká verze SRD** (TRANSLATION_GUIDE ji neuvádí; to samo o sobě neprokazuje, že neexistuje). Existující české překlady D&D a jejich databáze/glosáře nejsou bez licence použitelné – nekopírovat jejich text ani převzaté soubory termínů |
 | **Ilustrace v `assets/images/Characters_Codex/`** | `Legal.md`: „All artwork … CC-BY-4.0 or CC-0 … see the accompanying document with specific licensing and credit information“. Ten dokument **v repu není**. `Credits/Artists.md` uvádí 11 umělců **bez mapování soubor→licence**. Názvy jako `abyssinia-2029719`, `knight-6204325` připomínají Pixabay ID (Pixabay Content License ≠ CC0) | `en-US/Characters_Codex/Legal.md`, `Credits/Artists.md`, `git log -- assets/images/Characters_Codex` (poslední 2026-09-12) | ⛔ **BLOKUJÍCÍ**: per-image licence a atribuce neznámé |
 | **Obálka** `Free5e_Playerbook.png` | součást výše uvedeného | theme `title-page.background-image` | ⛔ nepoužito ve fixture |
 | **Vzdálené obrázky** (Migration Guide: `wyrmworkspublishing.com/wp-content/...` ×3, `art.ngfiles.com/...blind-monk.jpg`) | neuvedeno; stahují se při každém buildu (`download-images.sh`) | build manifest `downloaded_remote_images` (sha256) | ⛔ neznámé; zdroj se může kdykoli změnit |
@@ -82,9 +82,9 @@ Retrieval 2026-11-24, automatizovaný fetch:
 | Kickstarter (Free5e) | **HTTP 403** |
 | `https://www.brailleinstitute.org/freefont/` | 200, viz fonty výše |
 
-ℹ️ **Sekundární, neověřeno:** uživatel uvedl, že indexovaný úryvek stránky
-`https://wyrmworkspublishing.com/free5e/books/` (vyhledávač, živé načtení v
-prohlížeči zablokoval Cloudflare) zmiňuje dokončený digitální Character's Codex,
+ℹ️ **Sekundární, neověřeno:** výsledek z indexu vyhledávače (získal ho nadřazený
+agent Hermes; živé načtení stránky zablokoval Cloudflare) pro
+`https://wyrmworkspublishing.com/free5e/books/` zmiňuje dokončený digitální Character's Codex,
 Conductor's Companion a Monstrous Manuscript ve stavu draft, „sedm formátů“ a
 výslovně, že **práva se liší podle assetu**. Bereme to jen jako vodítko; aktuální
 distribuční soubory ani jejich licence tím nejsou ověřeny.

@@ -126,6 +126,7 @@ def check_book(book_dir: Path, main_file: str, language: str) -> list[Issue]:
         issues.extend(check_text(text, str(p), language))
     issues.extend(check_structure(book_dir, main_file, language))
     anchors = book_anchors(docs.values())
+    titles = {mdparse.markdown_inline_to_raw_text(h.text).strip() for d in docs.values() for h in d.headings}
     for p, doc in docs.items():
         line_text = dict(doc.prose_lines)
         for link in doc.links:
@@ -138,7 +139,12 @@ def check_book(book_dir: Path, main_file: str, language: str) -> list[Issue]:
                     issues.append(Issue("LNK-CROSSFILE", "error", str(p), link.line,
                                         f"link to a .md file that is not an include line ({link.target}); it stays a broken file link in PDF/EPUB - use the bare anchor '#...'"))
             if link.fragment is not None and unquote(link.fragment) not in anchors:
-                issues.append(Issue("LNK-ANCHOR", "error", str(p), link.line, f"anchor not found in book: #{link.fragment}"))
+                frag = unquote(link.fragment)
+                if frag in titles:
+                    issues.append(Issue("LNK-ANCHOR-TITLE", "warning", str(p), link.line,
+                                        f"#{frag} is not an id; Asciidoctor resolves it by section title (fragile) - prefer the real id"))
+                else:
+                    issues.append(Issue("LNK-ANCHOR", "error", str(p), link.line, f"anchor not found in book: #{link.fragment}"))
             if not link.path:
                 continue
             target = (p.parent / unquote(link.path)).resolve()

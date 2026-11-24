@@ -21,8 +21,8 @@ běží v image, kterou používá upstream CI:
 
 ```sh
 make l10n-setup                 # kontrola nástrojů + docker pull pinnuté image (jen čtení z Docker Hubu)
-make l10n-test                  # 70+ unit/negativních testů (~2 s)
-make l10n-validate              # validace všech knih (9 známých upstream chyb tolerováno)
+make l10n-test                  # 76 unit/negativních testů (~2 s)
+make l10n-validate              # validace všech knih (3 známé upstream chyby tolerovány)
 make l10n-inventory             # build/inventory/en-US.json
 make l10n-diff OLD=2025-11-24   # změny sekcí mezi revizemi
 make l10n-status                # pokrytí (0 %), fixture vyloučen

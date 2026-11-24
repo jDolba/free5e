@@ -12,7 +12,7 @@
 - [ ] D-03 český název knih a adresářů.
 - [ ] D-04 kostky `d` vs. `k`; D-05 jednotky (stopy vs. metry).
 - [ ] D-13 potvrdit CC0 pro text a ilustraci testovacího fixture.
-- [ ] Rozhodnout, zda nahlásit upstreamu nalezené chyby (seznam ve [FINAL_REPORT.md](./FINAL_REPORT.md#nalezene-upstream-problemy)); nic se neposílalo.
+- [ ] Rozhodnout, zda nahlásit upstreamu nalezené chyby (seznam ve [FINAL_REPORT.md](./FINAL_REPORT.md)); nic se neposílalo.
 - [ ] Získat (licencovaně, rozhodnutím vlastníka) publikované PDF a porovnat se zdroji.
 
 ## Další technické kroky (bez vstupu)

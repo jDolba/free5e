@@ -34,8 +34,10 @@ přidá knihu, objeví se automaticky.
   `{#id}` nebo kramdoc auto-id (`<jméno_souboru>_<nadpis malými písmeny, mezery → _>`).
   Je to tentýž anchor, který vznikne v PDF/HTML, takže ID = cíl odkazu.
 - Algoritmus auto-id je přepsán z `kramdown-asciidoc 2.1.1` (`generate_id`) a
-  ověřen na reálných zdrojích: validátor najde v en-US jen 6 nerozpoznaných
-  anchorů a ty jsou skutečně rozbité (např. `#Dream` místo `#Dream_dream`).
+  ověřen proti skutečnému výstupu kramdoc (`make l10n-autoid-oracle`): **1735
+  nadpisů ve 4 en-US knihách + fixture, 0 neshod**. 6 odkazů v en-US
+  (např. `#Dream`) nemíří na ID, ale Asciidoctor je dohledá podle názvu sekce
+  (`#Dream_dream`) – validátor je hlásí jako varování `LNK-ANCHOR-TITLE`.
 - `sha256` = hash normalizovaného textu sekce (NFC, bez koncových mezer),
   `body_sha256` = totéž bez řádku s nadpisem (k detekci přejmenování).
 - Pořadí = pořadí čtení (hlavní soubor → include odkazy do hloubky). Soubory,
@@ -71,7 +73,7 @@ přegeneruje `cs-CZ/STATUS.md`. Aktuálně: 0 z 1747 sekcí (189 786 slov).
 
 ## 4. Validace
 
-`make l10n-validate` (všechny knihy, toleruje jen 9 známých upstreamových chyb
+`make l10n-validate` (všechny knihy, toleruje jen 3 známé upstreamové chyby
 z `known-upstream-issues.json`), `make l10n-validate-strict` (cokoli = chyba).
 
 | Kód | Kontrola | Proč |
@@ -80,7 +82,7 @@ z `known-upstream-issues.json`), `make l10n-validate-strict` (cokoli = chyba).
 | MD-TABLE | počet buněk řádku ≠ záhlaví | tabulky / statbloky |
 | MD-METADATA | řádek `[_metadata_:…]:- "…"` (i `1:key`) | čte ho `spell_extractor` |
 | MD-SIDEBAR | `<!-- style:sidebar -->` musí následovat `> **Titulek** \` | jinak `format-sidebars.py` spadne |
-| LNK-FILE, LNK-ANCHOR | cíl odkazu existuje, anchor existuje v knize | — |
+| LNK-FILE, LNK-ANCHOR, LNK-ANCHOR-TITLE | cíl odkazu existuje, anchor existuje v knize; anchor rovný názvu sekce = varování (Asciidoctor ho dohledá podle titulku) | — |
 | LNK-CROSSFILE | `.md` odkaz, který není include řádek | v PDF/EPUB zůstane rozbitý (`epubcheck RSC-007`) – upstream používá holé `#anchor` |
 | IMG-FILE, IMG-REMOTE | lokální obrázek existuje; vzdálený = info | síťová závislost + licence |
 | STR-MAIN, STR-LANG, STR-PREFACE, STR-APPENDIX, STR-APPENDIX-LEVEL | pravidla struktury z TRANSLATION_GUIDE, `lang` ve front matter, přílohy začínají `##` | jinak `invalid part` |
@@ -112,9 +114,11 @@ rámečky / notitle, počet tučných štítků statbloků (warning).
    `en-cs.glossary.csv`; inventura dává pro každý termín `en_source_ref`.
 2. Kandidáti termínů: nejdřív jádro (vlastnosti, dovednosti, stavy, povolání,
    jednotky, UI popisky), pak kouzla a předměty (z metadat).
-3. **Nekopírovat** terminologii ani věty z komerčních českých překladů D&D 5e
-   (nejsou pod CC). Shoda obecných slov („Síla“, „Obratnost“) je přirozená, ale
-   rozhodnutí se zapisuje jako `cs_provenance: original` s odůvodněním.
+3. **Nekopírovat** bez licence texty, překlady, terminologické databáze ani
+   glosáře z chráněných českých překladů D&D. Netvrdíme, že je automaticky
+   chráněn každý jednotlivý termín; postup je navrhnout vlastní terminologii
+   (`cs_provenance: original`) s odůvodněním a odkazovat jen na licencované
+   nebo schválené reference.
 4. Jen licencované/schválené zdroje (`cc-licensed-source`,
    `approved-licensed-source`) se smí citovat v `usage_notes`.
 5. Každý termín má stav `proposed → approved` a schvaluje ho člověk.
