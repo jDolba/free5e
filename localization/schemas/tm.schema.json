@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "free5e-cs-CZ/tm-entry",
+  "title": "Translation memory entry (one JSON object per line in localization/tm/cs-CZ.tm.jsonl)",
+  "type": "object",
+  "required": ["id", "source_sha256", "source_rev", "target_path", "status"],
+  "properties": {
+    "id": {"type": "string", "description": "en-US section ID: <book_directory>/<path>.md#<anchor> (see inventory)"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "inventory sha256 of the EN section the translation was made from; mismatch => stale"},
+    "source_rev": {"type": "string", "description": "git commit of the EN source"},
+    "target_path": {"type": "string", "description": "cs-CZ file containing the translated section"},
+    "target_anchor": {"type": "string", "description": "explicit {#id} in the cs-CZ heading (= EN anchor by policy)"},
+    "status": {"enum": ["draft", "translated", "reviewed", "approved"]},
+    "translator": {"type": "string"},
+    "reviewer": {"type": "string"},
+    "updated": {"type": "string"},
+    "method": {"enum": ["human", "human-post-edited-mt"], "description": "bulk LLM translation is out of scope"},
+    "notes": {"type": "string"}
+  }
+}

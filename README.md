@@ -2,6 +2,10 @@
 <!-- spell-checker:words BASEFILE blalasaadri Guía Hyperlegible Jugador languagecode Libro Monstruos openfontlicense -->
 <!-- markdownlint-disable blanks-around-fences -->
 
+> **Fork note (jDolba/free5e, branch `localization/cs-scaffold`):** this fork adds a local
+> cs-CZ localization and build scaffold (no translated content yet, 0 % coverage).
+> See [localization/README.md](./localization/README.md). Everything below is the unchanged upstream README.
+
 This repository contains:
 
 - A Discord glossary bot in the `bot/` folder (used with Render)
