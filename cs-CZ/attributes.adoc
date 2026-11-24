@@ -1,0 +1,16 @@
+:appendix-caption: Příloha
+:appendix-refsig: {appendix-caption}
+:caution-caption: Upozornění
+:chapter-signifier: Kapitola
+:figure-caption: Obrázek
+:important-caption: Důležité
+:last-update-label: Naposledy aktualizováno
+:note-caption: Poznámka
+:part-signifier: Část
+:section-refsig: Oddíl
+:table-caption: Tabulka
+:tip-caption: Tip
+:toc-title: Obsah
+:untitled-label: Bez názvu
+:version-label: Verze
+:warning-caption: Varování
