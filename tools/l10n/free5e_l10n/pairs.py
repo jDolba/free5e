@@ -6,8 +6,9 @@ tables, lost IDs). They cannot judge whether a rule was translated correctly.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from . import mdparse
 from .validate import Issue
@@ -19,6 +20,43 @@ class Policy:
 
     target_number_style: str = "cs"  # decimal comma, (nb)space thousands separator
     target_dice_letters: str = "k"  # D-04 (owner decision 2026-11-24): Czech dice are written 2k6
+    # D-05 (owner decision 2026-11-24): metric units, game convention (5 ft = 1,5 m ...)
+    unit_conversion: dict = field(default_factory=lambda: {
+        "ft": (0.3, "m"), "mile": (1.5, "km"), "lb": (0.5, "kg"), "inch": (2.5, "cm"), "gallon": (4.0, "l")})
+
+
+EN_QTY_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?[ \u00a0-](feet|foot|ft\.?|miles?|pounds?|lbs?\.?|inch(?:es)?|gallons?)(?![\w])", re.I)
+CS_QTY_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?[ \u00a0]?(km|kilometr\w*|kg|kilogram\w*|cm|centimetr\w*|m|metr\w*|l|litr\w*)(?![\w])", re.I)
+EN_UNIT = {"feet": "ft", "foot": "ft", "ft": "ft", "ft.": "ft", "mile": "mile", "miles": "mile", "pound": "lb", "pounds": "lb",
+           "lb": "lb", "lb.": "lb", "lbs": "lb", "lbs.": "lb", "inch": "inch", "inches": "inch", "gallon": "gallon", "gallons": "gallon"}
+
+
+def _cs_unit(u: str) -> str:
+    u = u.lower()
+    for prefix, unit in (("kilometr", "km"), ("kilogram", "kg"), ("centimetr", "cm"), ("metr", "m"), ("litr", "l")):
+        if u.startswith(prefix):
+            return unit
+    return u
+
+
+def _num(whole: str, frac: str | None) -> float:
+    return float(re.sub(r"[ ,\u00a0\u202f]", "", whole) + ("." + frac if frac else ""))
+
+
+def _fmt(v: float, unit: str) -> str:
+    return f"{round(v, 2):g} {unit}"
+
+
+def en_quantities(text: str, conv: dict) -> list[str]:
+    out = []
+    for m in EN_QTY_RE.finditer(text):
+        factor, unit = conv[EN_UNIT[m.group(3).lower()]]
+        out.append(_fmt(_num(m.group(1), m.group(2)) * factor, unit))
+    return sorted(out)
+
+
+def cs_quantities(text: str) -> list[str]:
+    return sorted(_fmt(_num(m.group(1), m.group(2)), _cs_unit(m.group(3))) for m in CS_QTY_RE.finditer(text))
 
 
 def _diff(a: list[str], b: list[str]) -> str:
@@ -48,6 +86,13 @@ def compare(src_text: str, tgt_text: str, src_path: str, tgt_path: str, policy: 
 
     s_all = mdparse.prose_text(src)
     t_all = mdparse.prose_text(tgt)
+    s_qty = en_quantities(s_all, policy.unit_conversion)
+    t_qty = cs_quantities(t_all)
+    if Counter(s_qty) != Counter(t_qty):
+        err("PAIR-UNITS", f"converted quantities differ (expected metric per D-05): {_diff(s_qty, t_qty)}")
+    # quantities are compared above; remove them before the plain number comparison
+    s_all = EN_QTY_RE.sub(" ", s_all)
+    t_all = CS_QTY_RE.sub(" ", t_all)
     s_num = mdparse.extract_numbers(s_all, "en", "d")
     t_num = mdparse.extract_numbers(t_all, policy.target_number_style, policy.target_dice_letters)
     if Counter(s_num) != Counter(t_num):

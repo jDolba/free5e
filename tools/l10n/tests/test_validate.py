@@ -75,6 +75,13 @@ class SingleFileSyntaxTest(unittest.TestCase):
         self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
         self.assertEqual(validate.check_text(bad, "x/T.md", language="en-US"), [])
 
+    def test_imperial_units_in_czech_text_are_flagged(self):
+        # D-05: metric units in Czech text
+        bad = "# T\n\nDosah 30 stop, unese 1 000 liber, 2 míle.\n"
+        good = "# T\n\nDosah 9 m, unese 500 kg, 3 km.\n"
+        self.assertEqual([(i.code, i.severity) for i in validate.check_text(bad, "x/T.md", language="cs-CZ")], [("CS-UNITS", "warning")])
+        self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
+
 
 # ---------------------------------------------------------------- book level
 import tempfile  # noqa: E402

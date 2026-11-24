@@ -8,7 +8,7 @@ import unittest
 
 from free5e_l10n import pairs
 
-SRC = "#### Test Item\n\nThe box weighs 1,000 lb and costs 2.5 gp. Roll `2d6 + 1`.\n"
+SRC = "#### Test Item\n\nThe box costs 1,000 gp, the lid 2.5 gp. Roll `2d6 + 1`.\n"
 
 
 def codes(issues):
@@ -17,22 +17,22 @@ def codes(issues):
 
 class NumbersTest(unittest.TestCase):
     def test_czech_number_formatting_is_accepted(self):
-        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1 000 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice stojí 1 000 zl, víko 2,5 zl. Hoď `2k6 + 1`.\n"
         self.assertEqual(pairs.compare(SRC, tgt, "Item.md", "Item.md"), [])
 
     def test_changed_number_is_error(self):
-        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 100 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice stojí 100 zl, víko 2,5 zl. Hoď `2k6 + 1`.\n"
         self.assertEqual(codes(pairs.compare(SRC, tgt, "Item.md", "Item.md")), ["PAIR-NUMBERS"])
 
 
 class DiceTest(unittest.TestCase):
     def test_d_notation_in_czech_target_is_error(self):
         # D-04: target must use k; "2d6" in the Czech file is not counted as the source's dice
-        bad = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1\u00a0000 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        bad = "#### Testovací předmět {#Item_test_item}\n\nKrabice stojí 1\u00a0000 zl, víko 2,5 zl. Hoď `2d6 + 1`.\n"
         self.assertIn("PAIR-DICE", codes(pairs.compare(SRC, bad, "Item.md", "Item.md")))
 
     def test_k_notation_accepted_but_changed_dice_is_error(self):
-        ok = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1\u00a0000 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
+        ok = "#### Testovací předmět {#Item_test_item}\n\nKrabice stojí 1\u00a0000 zl, víko 2,5 zl. Hoď `2k6 + 1`.\n"
         bad = ok.replace("2k6 + 1", "2k8 + 1")
         self.assertEqual(pairs.compare(SRC, ok, "Item.md", "Item.md"), [])
         self.assertEqual(codes(pairs.compare(SRC, bad, "Item.md", "Item.md")), ["PAIR-DICE"])
@@ -75,7 +75,7 @@ class MetadataAndMarkersTest(unittest.TestCase):
     SRC = ('#### Spark\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
            "**Range:** 60 feet\n\n<<<\n\n<!-- style:sidebar -->\n> **Box** \\\n> text\n")
     OK = ('#### Jiskra {#Spark_spark}\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
-          "**Dosah:** 60 stop\n\n<<<\n\n<!-- style:sidebar -->\n> **Rámeček** \\\n> text\n")
+          "**Dosah:** 18 m\n\n<<<\n\n<!-- style:sidebar -->\n> **Rámeček** \\\n> text\n")
 
     def test_ok(self):
         self.assertEqual(pairs.compare(self.SRC, self.OK, "Spark.md", "Spark.md"), [])
@@ -89,9 +89,25 @@ class MetadataAndMarkersTest(unittest.TestCase):
         self.assertEqual(codes(pairs.compare(self.SRC, bad, "Spark.md", "Spark.md")), ["PAIR-MARKERS"])
 
     def test_lost_statblock_label_is_warning(self):
-        bad = self.OK.replace("**Dosah:** 60 stop", "Dosah 60 stop")
+        bad = self.OK.replace("**Dosah:** 18 m", "Dosah 18 m")
         got = pairs.compare(self.SRC, bad, "Spark.md", "Spark.md")
         self.assertEqual([(i.code, i.severity) for i in got], [("PAIR-LABELS", "warning")])
+
+
+class MetricUnitsTest(unittest.TestCase):
+    # D-05 (owner decision 2026-11-24): Czech text uses metric units with the game
+    # convention 5 ft = 1,5 m, 1 mile = 1,5 km, 1 lb = 0,5 kg, 1 inch = 2,5 cm, 1 gallon = 4 l.
+    SRC = "# Range\n\nRange 30 feet, a 20-foot cube, up to 1 mile away, weighs 500 pounds (2 lb each).\n"
+
+    def test_converted_quantities_pass(self):
+        ok = "# Dosah {#Range_range}\n\nDosah 9 m, krychle o hraně 6 m, až 1,5 km daleko, váží 250 kg (1 kg za kus).\n"
+        self.assertEqual(pairs.compare(self.SRC, ok, "Range.md", "Range.md"), [])
+
+    def test_unconverted_or_wrong_quantity_is_error(self):
+        kept_feet = "# Dosah {#Range_range}\n\nDosah 30 stop, krychle o hraně 6 m, až 1,5 km daleko, váží 250 kg (1 kg za kus).\n"
+        wrong = "# Dosah {#Range_range}\n\nDosah 30 m, krychle o hraně 6 m, až 1,5 km daleko, váží 250 kg (1 kg za kus).\n"
+        self.assertIn("PAIR-UNITS", codes(pairs.compare(self.SRC, kept_feet, "Range.md", "Range.md")))
+        self.assertEqual(codes(pairs.compare(self.SRC, wrong, "Range.md", "Range.md")), ["PAIR-UNITS"])
 
 
 if __name__ == "__main__":

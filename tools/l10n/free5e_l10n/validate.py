@@ -31,12 +31,17 @@ CS_ADMONITION_WORDS = ("Poznámka", "Tip", "Důležité", "Upozornění", "Varov
 _CS_ADMON_RE = re.compile(r"^>\s*\*\*(" + "|".join(CS_ADMONITION_WORDS) + r"):?\*\*:?")
 
 
+_CS_IMPERIAL_RE = re.compile(r"\d[\d \u00a0,]*[ \u00a0-]?(stop[aěuy]?|stopách|stopami|lib(er|ra|ry|rou)|mil[eíi]?|míl[eíi]?|palc[eůi]?|palec|galon\w*)(?!\w)", re.I)
+
+
 def check_text(text: str, path: str, language: str = "") -> list[Issue]:
     """Single-file syntax checks (no filesystem access)."""
     doc = mdparse.parse(text, path)
     issues: list[Issue] = []
     if language.startswith("cs"):
         for ln, line in doc.prose_lines:
+            if _CS_IMPERIAL_RE.search(line):
+                issues.append(Issue("CS-UNITS", "warning", path, ln, "imperial unit in Czech text; use metric (D-05: 5 ft = 1,5 m, 1 mile = 1,5 km, 1 lb = 0,5 kg)"))
             if mdparse.extract_dice(line, "d"):
                 issues.append(Issue("CS-DICE", "error", path, ln, "Czech text writes dice with 'k' (2k6, k20) - decision D-04"))
             if "\u2013" in mdparse.CODESPAN_RE.sub("", line):

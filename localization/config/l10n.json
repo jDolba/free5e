@@ -6,8 +6,9 @@
   "tm_file": "localization/tm/cs-CZ.tm.jsonl",
   "glossary_file": "localization/glossary/en-cs.glossary.csv",
   "policy": {
-    "number_style": "cs (decimal comma, NBSP thousands) - PROPOSAL, see DECISIONS.md",
-    "dice_letters": "dk (accept 2d6 and 2k6) - DECISION PENDING",
-    "paths_and_anchors": "mirror en-US file paths; every heading carries the en-US anchor as explicit {#id} - PROPOSAL"
+    "number_style": "cs (decimal comma, NBSP thousands)",
+    "dice_letters": "k - owner decision D-04 (2026-11-24): 2k6, k20",
+    "units": "metric - owner decision D-05 (2026-11-24): 5 ft = 1,5 m; 1 mile = 1,5 km; 1 lb = 0,5 kg; 1 inch = 2,5 cm; 1 gallon = 4 l (conversion factors are a proposal following common Czech game convention)",
+    "paths_and_anchors": "owner decision D-02 (2026-11-24): every Czech heading carries the en-US anchor as explicit {#id}"
   }
 }
