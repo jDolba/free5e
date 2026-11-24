@@ -69,7 +69,7 @@ MINI_BOOK = {
     "xx-XX/Kniha/Kniha.md": "---\nlang: xx\ndoctype: book\n---\n# Kniha\n\n[**Úvod**](./01_Uvod/Uvod.md)\n\n[**Příloha**](./A_Priloha/Priloha.md)\n",
     "xx-XX/Kniha/01_Uvod/Uvod.md": "# Úvod\n\n## Pravidla\n\nViz [Stavy](#Stavy_stavy).\n",
     "xx-XX/Kniha/A_Priloha/Priloha.md": "# Příloha\n\n[**Stavy**](./01_Stavy/Stavy.md)\n",
-    "xx-XX/Kniha/A_Priloha/01_Stavy/Stavy.md": "# Stavy\n\nZpět na [pravidla](../../01_Uvod/Uvod.md#Uvod_pravidla).\n",
+    "xx-XX/Kniha/A_Priloha/01_Stavy/Stavy.md": "## Stavy\n\nZpět na [pravidla](#Uvod_pravidla).\n",
 }
 
 
@@ -80,7 +80,7 @@ class BookLevelTest(unittest.TestCase):
 
     def test_link_to_missing_file_is_error(self):
         files = dict(MINI_BOOK)
-        files["xx-XX/Kniha/01_Uvod/Uvod.md"] += "\nA [chybí](./Neexistuje.md).\n"
+        files["xx-XX/Kniha/01_Uvod/Uvod.md"] += "\n[**Chybí**](./Neexistuje.md)\n"
         root = make_book(files)
         issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "xx-XX")
         self.assertEqual([(i.code, Path(i.path).name, i.line) for i in issues], [("LNK-FILE", "Uvod.md", 7)])
@@ -127,6 +127,28 @@ class BookLevelTest(unittest.TestCase):
         root = make_book(files)
         issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "cs-CZ")
         self.assertEqual([i.code for i in issues], ["STR-LANG"])
+
+    def test_bug_crossfile_md_link_is_error(self):
+        # Found by building the cs-CZ fixture: "[x](../Other.md#anchor)" inside a sentence is
+        # converted to link:../Other.md#anchor[] and is broken in PDF/EPUB (epubcheck RSC-007).
+        # Upstream convention: cross-file links use the bare anchor "#anchor" (single combined
+        # document); only a line *starting* with a local .md link is an include.
+        files = dict(MINI_BOOK)
+        files["xx-XX/Kniha/A_Priloha/01_Stavy/Stavy.md"] = "## Stavy\n\nViz [pravidla](../../01_Uvod/Uvod.md#Uvod_pravidla).\n"
+        root = make_book(files)
+        issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "xx-XX")
+        self.assertEqual([(i.code, i.line) for i in issues], [("LNK-CROSSFILE", 3)])
+
+    def test_bug_appendix_part_file_must_start_at_level_2(self):
+        # Found by building the fixture: an appendix part starting with "# X" becomes a level-0
+        # part; markdown-to-asciidoc.sh prefixes it with [appendix] (and [preface] for 01_*),
+        # and asciidoctor fails: "invalid part, must have at least one section".
+        # Upstream (en-US Character's Codex) appendix parts start with "## X".
+        files = dict(MINI_BOOK)
+        files["xx-XX/Kniha/A_Priloha/01_Stavy/Stavy.md"] = "# Stavy\n\n## Ležící\n"
+        root = make_book(files)
+        issues = validate.check_book(root / "xx-XX/Kniha", "Kniha", "xx-XX")
+        self.assertEqual([(i.code, i.line) for i in issues], [("STR-APPENDIX-LEVEL", 1)])
 
 
 if __name__ == "__main__":

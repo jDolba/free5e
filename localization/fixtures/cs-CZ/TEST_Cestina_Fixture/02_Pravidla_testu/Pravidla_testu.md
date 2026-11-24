@@ -7,7 +7,7 @@ Tato kapitola obsahuje **vymyšlená** testovací pravidla. Nejsou to pravidla F
 ## Odkazy {#Pravidla_testu_odkazy}
 
 - Interní odkaz v rámci kapitoly: [Tabulka hodů](#Pravidla_testu_tabulka_hodu).
-- Odkaz do jiného souboru: [Přílohová tabulka](../A_Priloha/01_Tabulky/Tabulky.md#Tabulky_siroka_tabulka).
+- Odkaz do jiného souboru: [Přílohová tabulka](#Tabulky_siroka_tabulka).
 - Externí odkaz: [Licence CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs).
 
 ## Tabulka hodů {#Pravidla_testu_tabulka_hodu}

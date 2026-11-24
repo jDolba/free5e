@@ -1,6 +1,6 @@
-# Tabulky
+## Tabulky
 
-## Široká tabulka {#Tabulky_siroka_tabulka}
+### Široká tabulka {#Tabulky_siroka_tabulka}
 
 Tabulka ověřuje zalamování a přetečení dlouhých českých slov v úzkých sloupcích.
 
@@ -10,4 +10,4 @@ Tabulka ověřuje zalamování a přetečení dlouhých českých slov v úzkýc
 | 2 | Lucerna | Svítí jasně v okruhu 9 m a šeře dalších 9 m. | 1 kg | 5 zl |
 | 3 | Nejneobhospodařovávatelnější truhla | Mimořádně dlouhé slovo bez mezer kvůli testu přetečení: nejneobhospodařovávatelnějšími. | 12,5 kg | 2 500 zl |
 
-Zpět na [odkazy](../../02_Pravidla_testu/Pravidla_testu.md#Pravidla_testu_odkazy).
+Zpět na [odkazy](#Pravidla_testu_odkazy).

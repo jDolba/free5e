@@ -103,6 +103,11 @@ def check_structure(book_dir: Path, main_file: str, language: str = "") -> list[
             for sub in sorted(x for x in d.iterdir() if x.is_dir()):
                 if len(_direct_md(sub)) != 1:
                     issues.append(Issue("STR-APPENDIX", "error", str(sub), 0, f"appendix part must contain exactly one Markdown file directly (found {len(_direct_md(sub))})"))
+                for f in _direct_md(sub):
+                    hs = mdparse.parse(f.read_text(encoding="utf-8"), str(f)).headings
+                    if hs and hs[0].level == 1:
+                        issues.append(Issue("STR-APPENDIX-LEVEL", "error", str(f), hs[0].line,
+                                            "appendix part must start with a level-2 heading ('## ...'); '# ...' becomes an empty [appendix] part and asciidoctor reports 'invalid part'"))
     return issues
 
 
@@ -118,9 +123,16 @@ def check_book(book_dir: Path, main_file: str, language: str) -> list[Issue]:
     issues.extend(check_structure(book_dir, main_file, language))
     anchors = book_anchors(docs.values())
     for p, doc in docs.items():
+        line_text = dict(doc.prose_lines)
         for link in doc.links:
             if link.is_external:
                 continue
+            if link.path.endswith(".md"):
+                stripped = line_text.get(link.line, "").replace("**", "").lstrip()
+                is_include = stripped.startswith("[") and link.fragment is None and stripped.startswith(f"[{link.text.replace('**', '')}]({link.target})")
+                if not is_include:
+                    issues.append(Issue("LNK-CROSSFILE", "error", str(p), link.line,
+                                        f"link to a .md file that is not an include line ({link.target}); it stays a broken file link in PDF/EPUB - use the bare anchor '#...'"))
             if link.fragment is not None and unquote(link.fragment) not in anchors:
                 issues.append(Issue("LNK-ANCHOR", "error", str(p), link.line, f"anchor not found in book: #{link.fragment}"))
             if not link.path:
