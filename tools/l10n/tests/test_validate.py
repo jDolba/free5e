@@ -67,6 +67,14 @@ class SingleFileSyntaxTest(unittest.TestCase):
         self.assertEqual([(i.code, i.severity) for i in validate.check_text(bad, "x/T.md", language="cs-CZ")], [("CS-DASH", "warning")])
         self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
 
+    def test_czech_dice_use_k_notation(self):
+        # Decision D-04 (owner, 2026-11-24): Czech text writes dice as 2k6, not 2d6.
+        bad = "# T\n\nHoď `2d6 + 1` a pak d20.\n"
+        good = "# T\n\nHoď `2k6 + 1` a pak k20.\n"
+        self.assertEqual([(i.code, i.severity) for i in validate.check_text(bad, "x/T.md", language="cs-CZ")], [("CS-DICE", "error")])
+        self.assertEqual(validate.check_text(good, "x/T.md", language="cs-CZ"), [])
+        self.assertEqual(validate.check_text(bad, "x/T.md", language="en-US"), [])
+
 
 # ---------------------------------------------------------------- book level
 import tempfile  # noqa: E402

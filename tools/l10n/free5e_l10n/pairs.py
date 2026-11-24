@@ -18,7 +18,7 @@ class Policy:
     """Per-language conventions; values are proposals until approved (see DECISIONS.md)."""
 
     target_number_style: str = "cs"  # decimal comma, (nb)space thousands separator
-    target_dice_letters: str = "dk"  # accept 2d6 and 2k6 in Czech text (decision pending)
+    target_dice_letters: str = "k"  # D-04 (owner decision 2026-11-24): Czech dice are written 2k6
 
 
 def _diff(a: list[str], b: list[str]) -> str:

@@ -37,6 +37,8 @@ def check_text(text: str, path: str, language: str = "") -> list[Issue]:
     issues: list[Issue] = []
     if language.startswith("cs"):
         for ln, line in doc.prose_lines:
+            if mdparse.extract_dice(line, "d"):
+                issues.append(Issue("CS-DICE", "error", path, ln, "Czech text writes dice with 'k' (2k6, k20) - decision D-04"))
             if "\u2013" in mdparse.CODESPAN_RE.sub("", line):
                 issues.append(Issue("CS-DASH", "warning", path, ln, "en dash U+2013 is converted to '--' by kramdoc and rendered as an EM dash; write &#8211; for Czech typography"))
             if "\u201c" in line or "\u2018" in line:

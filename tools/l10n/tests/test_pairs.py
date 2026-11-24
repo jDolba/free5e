@@ -17,15 +17,20 @@ def codes(issues):
 
 class NumbersTest(unittest.TestCase):
     def test_czech_number_formatting_is_accepted(self):
-        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1 000 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1 000 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
         self.assertEqual(pairs.compare(SRC, tgt, "Item.md", "Item.md"), [])
 
     def test_changed_number_is_error(self):
-        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 100 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        tgt = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 100 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
         self.assertEqual(codes(pairs.compare(SRC, tgt, "Item.md", "Item.md")), ["PAIR-NUMBERS"])
 
 
 class DiceTest(unittest.TestCase):
+    def test_d_notation_in_czech_target_is_error(self):
+        # D-04: target must use k; "2d6" in the Czech file is not counted as the source's dice
+        bad = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1\u00a0000 lb a stojí 2,5 zl. Hoď `2d6 + 1`.\n"
+        self.assertIn("PAIR-DICE", codes(pairs.compare(SRC, bad, "Item.md", "Item.md")))
+
     def test_k_notation_accepted_but_changed_dice_is_error(self):
         ok = "#### Testovací předmět {#Item_test_item}\n\nKrabice váží 1\u00a0000 lb a stojí 2,5 zl. Hoď `2k6 + 1`.\n"
         bad = ok.replace("2k6 + 1", "2k8 + 1")
