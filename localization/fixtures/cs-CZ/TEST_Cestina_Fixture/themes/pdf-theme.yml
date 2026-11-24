@@ -1,0 +1,84 @@
+# TEST FIXTURE THEME (cs-CZ). Copied from en-US/Characters_Codex/themes/pdf-theme.yml
+# as TRANSLATION_GUIDE.md recommends, then changed only:
+#   - page size Letter -> A4
+#   - footer text translated ("naposledy aktualizováno")
+#   - title page WITHOUT the official cover illustration and Free5e logo
+#     (artwork/logo rights for derivative distribution not verified, see
+#     localization/MATERIALS_AND_LICENSES.md)
+extends:
+  - default-sans-with-font-fallbacks
+font:
+  catalog:
+    merge: true
+    AtkinsonHyperlegibleNext:
+      normal: atkinson_hyperlegible/AtkinsonHyperlegibleNext-Regular.ttf
+      italic: atkinson_hyperlegible/AtkinsonHyperlegibleNext-RegularItalic.ttf
+      bold: atkinson_hyperlegible/AtkinsonHyperlegibleNext-Bold.ttf
+      bold_italic: atkinson_hyperlegible/AtkinsonHyperlegibleNext-BoldItalic.ttf
+    AtkinsonHyperlegibleMono:
+      normal: atkinson_hyperlegible/AtkinsonHyperlegibleMono-Regular.ttf
+      italic: atkinson_hyperlegible/AtkinsonHyperlegibleMono-RegularItalic.ttf
+      bold: atkinson_hyperlegible/AtkinsonHyperlegibleMono-Bold.ttf
+      bold_italic: atkinson_hyperlegible/AtkinsonHyperlegibleMono-BoldItalic.ttf
+    Roboto:
+      normal: roboto/roboto-v48-latin_latin-ext_math_symbols-regular.ttf
+      italic: roboto/roboto-v48-latin_latin-ext_math_symbols-italic.ttf
+      bold: roboto/roboto-v48-latin_latin-ext_math_symbols-700.ttf
+      bold_italic: roboto/roboto-v48-latin_latin-ext_math_symbols-700italic.ttf
+  fallbacks:
+    - Roboto
+    - Noto Sans
+    - Noto Emoji
+base:
+  font-size: 12
+  font-family: AtkinsonHyperlegibleNext
+page:
+  size: A4
+title-page:
+  font-color: #b77a2b
+  font-family: AtkinsonHyperlegibleNext
+  title:
+    font-color: #b77a2b
+    font-size: 32
+    font-style: bold
+    top: 25%
+  subtitle:
+    font-color: #555555
+    font-size: 20
+  authors:
+    content:
+      name_only: '{author}'
+    font-color: #333333
+    font-family: AtkinsonHyperlegibleNext
+    font-size: 16
+  revision:
+    display: none
+heading:
+  font-color: #b77a2b
+footer:
+  border-style: dashed
+  height: 0.5in
+  sectlevels: 2
+  title-style: toc
+  recto:
+    left:
+      content: 'naposledy aktualizováno {revdate}'
+    center:
+      content: '{chapter-title}'
+    right:
+      content: '{page-number}'
+  verso:
+    left:
+      content: '{page-number}'
+    center:
+      content: '{chapter-title}'
+    right:
+      content: 'naposledy aktualizováno {revdate}'
+code:
+  font-family: AtkinsonHyperlegibleMono
+codespan:
+  font-family: AtkinsonHyperlegibleMono
+quote:
+  font-size: 0.9em
+running-content:
+  start-at: body

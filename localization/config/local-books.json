@@ -1,0 +1,14 @@
+{
+  "_comment": "Local-only book entries (NOT in upstream CI). Same keys as the convert-files.yml inputs. fixture=true entries are synthetic test documents and are never counted as translation.",
+  "books": [
+    {
+      "job": "local-fixture-cs-CZ",
+      "language": "cs-CZ",
+      "date_format": "%d.%m.%Y",
+      "book_directory": "localization/fixtures/cs-CZ/TEST_Cestina_Fixture",
+      "book_main_file": "TEST_Cestina_Fixture",
+      "front_image_file": "",
+      "fixture": true
+    }
+  ]
+}
