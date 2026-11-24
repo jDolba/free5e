@@ -151,6 +151,7 @@ FIXTURE_EXPECT = [
     "PŘÍLIŠ ŽLUŤOUČKÝ KŮŇ ÚPĚL ĎÁBELSKÉ ÓDY.",
     "„české uvozovky“",
     "„české uvozovky“, ‚jednoduché‘",  # entity-encoded closing quotes must render correctly
+    "pomlčka – a",  # en dash (entity) must stay an en dash, not become an em dash
     "Obsah",  # toc-title from cs-CZ/attributes.adoc
     "Postranní rámeček",
     "Slizoun testovací",
