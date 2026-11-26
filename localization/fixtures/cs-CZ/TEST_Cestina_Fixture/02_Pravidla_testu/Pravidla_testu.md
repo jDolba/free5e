@@ -51,7 +51,7 @@ ___
 [_metadata_:spell_level]:- "0"
 [_metadata_:casting_time_amount]:- "1"
 [_metadata_:casting_time_unit]:- "action"
-[_metadata_:range]:- "60 feet"
+[_metadata_:range]:- "18 m"
 <!-- markdownlint-disable-next-line no-emphasis-as-heading -->
 _Trik, škola zaklínání (testovací)_
 

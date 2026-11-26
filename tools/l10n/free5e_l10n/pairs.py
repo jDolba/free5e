@@ -26,7 +26,7 @@ class Policy:
 
 
 EN_QTY_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?[ \u00a0-](feet|foot|ft\.?|miles?|pounds?|lbs?\.?|inch(?:es)?|gallons?)(?![\w])", re.I)
-CS_QTY_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?[ \u00a0]?(km|kilometr\w*|kg|kilogram\w*|cm|centimetr\w*|m|metr\w*|l|litr\w*)(?![\w])", re.I)
+CS_QTY_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?[ \u00a0-]?(km|kilometr\w*|kg|kilogram\w*|cm|centimetr\w*|m|metr\w*|l|litr\w*)(?![\w])", re.I)
 EN_UNIT = {"feet": "ft", "foot": "ft", "ft": "ft", "ft.": "ft", "mile": "mile", "miles": "mile", "pound": "lb", "pounds": "lb",
            "lb": "lb", "lb.": "lb", "lbs": "lb", "lbs.": "lb", "inch": "inch", "inches": "inch", "gallon": "gallon", "gallons": "gallon"}
 
@@ -59,6 +59,45 @@ def cs_quantities(text: str) -> list[str]:
     return sorted(_fmt(_num(m.group(1), m.group(2)), _cs_unit(m.group(3))) for m in CS_QTY_RE.finditer(text))
 
 
+# exact physical factors, used to recognise real-world sizes ("5 feet tall" -> 152 cm)
+PHYSICAL = {"ft": (0.3048, "m"), "mile": (1.609344, "km"), "lb": (0.45359237, "kg"), "inch": (2.54, "cm"), "gallon": (3.785411784, "l")}
+BASE = {"m": ("len", 1.0), "km": ("len", 1000.0), "cm": ("len", 0.01), "kg": ("mass", 1.0), "l": ("vol", 1.0)}
+APPROX_RE = re.compile(r"<!--\s*l10n:approx\s+(.*?)-->", re.S)
+PHYSICAL_TOLERANCE = 0.05
+
+
+def _en_qty(m: re.Match, conv: dict) -> dict:
+    key = EN_UNIT[m.group(3).lower()]
+    v = _num(m.group(1), m.group(2))
+    gf, gu = conv[key]
+    pf, pu = PHYSICAL[key]
+    dim, gb = BASE[gu]
+    return {"text": m.group(0), "norm": f"{v:g} {key}", "dim": dim, "game": v * gf * gb, "phys": v * pf * BASE[pu][1]}
+
+
+def _cs_qty(m: re.Match) -> dict:
+    unit = _cs_unit(m.group(3))
+    dim, f = BASE[unit]
+    return {"text": m.group(0), "dim": dim, "value": _num(m.group(1), m.group(2)) * f}
+
+
+def match_quantities(en: list[dict], cs: list[dict]) -> tuple[list[dict], list[dict], list[tuple]]:
+    """Game convention first (exact), then physical conversion (within 5 %)."""
+    cs = list(cs)
+    unmatched, physical = [], []
+    for q in en:
+        hit = next((c for c in cs if c["dim"] == q["dim"] and abs(c["value"] - q["game"]) <= 1e-6 * max(1.0, q["game"])), None)
+        if hit is None:
+            hit = next((c for c in cs if c["dim"] == q["dim"] and q["phys"] and abs(c["value"] - q["phys"]) / q["phys"] <= PHYSICAL_TOLERANCE), None)
+            if hit is not None:
+                physical.append((q["text"], hit["text"]))
+        if hit is None:
+            unmatched.append(q)
+        else:
+            cs.remove(hit)
+    return unmatched, cs, physical
+
+
 def _diff(a: list[str], b: list[str]) -> str:
     ca, cb = Counter(a), Counter(b)
     missing = sorted((ca - cb).elements())
@@ -86,10 +125,31 @@ def compare(src_text: str, tgt_text: str, src_path: str, tgt_path: str, policy: 
 
     s_all = mdparse.prose_text(src)
     t_all = mdparse.prose_text(tgt)
-    s_qty = en_quantities(s_all, policy.unit_conversion)
-    t_qty = cs_quantities(t_all)
-    if Counter(s_qty) != Counter(t_qty):
-        err("PAIR-UNITS", f"converted quantities differ (expected metric per D-05): {_diff(s_qty, t_qty)}")
+    # --- quantities (D-05): game convention, physical conversion, or marked approximation
+    en_q = [_en_qty(m, policy.unit_conversion) for m in EN_QTY_RE.finditer(s_all)]
+    raw_lines = tgt.text.split("\n")
+    cs_q = []
+    for start, para in mdparse.paragraphs(tgt):
+        n = para.count("\n") + 1
+        raw = "\n".join(raw_lines[start - 1: start - 1 + n])
+        markers = [item.strip() for mk in APPROX_RE.findall(raw) for item in mk.split(";") if item.strip()]
+        if markers:
+            for item in markers:
+                mm = EN_QTY_RE.search(item)
+                norm = f"{_num(mm.group(1), mm.group(2)):g} {EN_UNIT[mm.group(3).lower()]}" if mm else None
+                hit = next((q for q in en_q if q["norm"] == norm), None)
+                if hit is None:
+                    err("PAIR-UNITS", f"l10n:approx marker names {item!r}, which is not a quantity of the source", start)
+                else:
+                    en_q.remove(hit)
+            continue  # quantities in a marked paragraph are free-form
+        cs_q.extend(_cs_qty(m) for m in CS_QTY_RE.finditer(para))
+    unmatched, extra, physical = match_quantities(en_q, cs_q)
+    if unmatched or extra:
+        err("PAIR-UNITS", "quantities differ (D-05: game convention 5 ft = 1,5 m ..., physical conversion, or mark "
+            f"'<!-- l10n:approx <source quantity> -->'): missing={[q['text'] for q in unmatched]} extra={[c['text'] for c in extra]}")
+    for en_t, cs_t in physical:
+        err("PAIR-UNITS-PHYSICAL", f"{en_t!r} rendered as {cs_t!r} using physical conversion (fine for real-world sizes; rules use the game convention)", severity="info")
     # quantities are compared above; remove them before the plain number comparison
     s_all = EN_QTY_RE.sub(" ", s_all)
     t_all = CS_QTY_RE.sub(" ", t_all)
@@ -116,8 +176,15 @@ def compare(src_text: str, tgt_text: str, src_path: str, tgt_path: str, policy: 
     if set(src.metadata) != set(tgt.metadata):
         err("PAIR-METADATA", f"metadata keys differ: {_diff(sorted(src.metadata), sorted(tgt.metadata))}")
     for key in sorted(set(src.metadata) & set(tgt.metadata)):
-        sn = mdparse.extract_numbers(src.metadata[key], "en")
-        tn = mdparse.extract_numbers(tgt.metadata[key], "en") or mdparse.extract_numbers(tgt.metadata[key], "cs")
+        sv, tv = src.metadata[key], tgt.metadata[key]
+        sq = [_en_qty(m, policy.unit_conversion) for m in EN_QTY_RE.finditer(sv)]
+        if sq:  # localized like de-DE: "30 feet" -> "9 m"
+            un, ex, _ = match_quantities(sq, [_cs_qty(m) for m in CS_QTY_RE.finditer(tv)])
+            if un or ex:
+                err("PAIR-METADATA", f"metadata '{key}' quantity not converted per D-05: {sv!r} vs {tv!r}")
+            continue
+        sn = mdparse.extract_numbers(sv, "en")
+        tn = mdparse.extract_numbers(tv, "en") or mdparse.extract_numbers(tv, "cs")
         if sn != tn:
             err("PAIR-METADATA", f"metadata '{key}' numbers differ: {src.metadata[key]!r} vs {tgt.metadata[key]!r}")
     s_mark = (src.page_breaks, src.sidebar_markers, src.notitle_markers)

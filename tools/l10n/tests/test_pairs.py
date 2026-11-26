@@ -74,7 +74,7 @@ class LinksImagesTablesTest(unittest.TestCase):
 class MetadataAndMarkersTest(unittest.TestCase):
     SRC = ('#### Spark\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
            "**Range:** 60 feet\n\n<<<\n\n<!-- style:sidebar -->\n> **Box** \\\n> text\n")
-    OK = ('#### Jiskra {#Spark_spark}\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "60 feet"\n\n'
+    OK = ('#### Jiskra {#Spark_spark}\n[_metadata_:spell_level]:- "0"\n[_metadata_:range]:- "18 m"\n\n'
           "**Dosah:** 18 m\n\n<<<\n\n<!-- style:sidebar -->\n> **Rámeček** \\\n> text\n")
 
     def test_ok(self):
@@ -108,6 +108,36 @@ class MetricUnitsTest(unittest.TestCase):
         wrong = "# Dosah {#Range_range}\n\nDosah 30 m, krychle o hraně 6 m, až 1,5 km daleko, váží 250 kg (1 kg za kus).\n"
         self.assertIn("PAIR-UNITS", codes(pairs.compare(self.SRC, kept_feet, "Range.md", "Range.md")))
         self.assertEqual(codes(pairs.compare(self.SRC, wrong, "Range.md", "Range.md")), ["PAIR-UNITS"])
+
+
+class UnitKindsTest(unittest.TestCase):
+    """Three kinds of quantities (owner feedback 2026-11-26 on D-05)."""
+
+    def test_physical_conversion_is_accepted_as_info(self):
+        # real-world size: 5 feet tall -> 152 cm (5 x 0.3048 m), not the game 1,5 m
+        src = "# Hero\n\nShe stands 5 feet tall.\n"
+        tgt = "# Hrdinka {#Hero_hero}\n\nMěří 152 cm.\n"
+        self.assertEqual([(i.code, i.severity) for i in pairs.compare(src, tgt, "Hero.md", "Hero.md")], [("PAIR-UNITS-PHYSICAL", "info")])
+
+    def test_marked_approximate_rendering_is_accepted(self):
+        src = "# Road\n\nThe tower is about 1 mile away.\n"
+        marked = "# Cesta {#Road_road}\n\nVěž je asi kilometr a půl daleko. <!-- l10n:approx 1 mile -->\n"
+        unmarked = "# Cesta {#Road_road}\n\nVěž je asi kilometr a půl daleko.\n"
+        self.assertEqual(pairs.compare(src, marked, "Road.md", "Road.md"), [])
+        self.assertEqual(codes(pairs.compare(src, unmarked, "Road.md", "Road.md")), ["PAIR-UNITS"])
+
+    def test_approx_marker_must_name_a_real_source_quantity(self):
+        src = "# Road\n\nThe tower is about 1 mile away.\n"
+        wrong = "# Cesta {#Road_road}\n\nVěž je asi kilometr a půl daleko. <!-- l10n:approx 2 miles -->\n"
+        self.assertIn("PAIR-UNITS", codes(pairs.compare(src, wrong, "Road.md", "Road.md")))
+
+    def test_metadata_values_are_localized_with_game_convention(self):
+        # like upstream de-DE: [_metadata_:range]:- "9 m" for "30 feet"
+        src = '#### Spark\n[_metadata_:range]:- "30 feet"\n[_metadata_:spell_level]:- "1"\n'
+        ok = '#### Jiskra {#Spark_spark}\n[_metadata_:range]:- "9 m"\n[_metadata_:spell_level]:- "1"\n'
+        kept = '#### Jiskra {#Spark_spark}\n[_metadata_:range]:- "30 feet"\n[_metadata_:spell_level]:- "1"\n'
+        self.assertEqual(pairs.compare(src, ok, "Spark.md", "Spark.md"), [])
+        self.assertEqual(codes(pairs.compare(src, kept, "Spark.md", "Spark.md")), ["PAIR-METADATA"])
 
 
 if __name__ == "__main__":
