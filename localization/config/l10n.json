@@ -1,8 +1,8 @@
 {
   "source_language": "en-US",
   "target_language": "cs-CZ",
-  "baseline_rev": "bebd629c26d362952cd5ab7db192a8fa7b176a65",
-  "baseline_note": "upstream wyrmworkspublishing/free5e main at fork time (2026-11-24); newest release tag 2025-11-24 = 4df7487ee83aa319cc2af51fee7493c4cb4fb75f",
+  "baseline_rev": "478db25c980ee4c905d2d6779642e4abd1a1bb07",
+  "baseline_note": "upstream wyrmworkspublishing/free5e main, synced 2026-11-26 via make l10n-upstream-check + merge (previous baseline bebd629c, 2026-11-24; only README changed). Newest release tag 2025-11-24 = 4df7487e (prerelease, Character's Codex only).",
   "tm_file": "localization/tm/cs-CZ.tm.jsonl",
   "glossary_file": "cs-CZ/glossary.csv",
   "policy": {

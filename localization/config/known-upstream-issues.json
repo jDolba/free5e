@@ -1,6 +1,6 @@
 {
   "_comment": "Errors present in UNMODIFIED upstream sources at baseline bebd629c (found by `free5e_l10n validate`, 2026-11-24). `make l10n-validate` tolerates exactly these; anything new fails. They are upstream content issues, not fixed here (scope: no edits to upstream books). LNK-ANCHOR-TITLE warnings (6 links like #Dream that Asciidoctor resolves by section title) are not errors.",
-  "baseline_rev": "bebd629c26d362952cd5ab7db192a8fa7b176a65",
+  "baseline_rev": "478db25c980ee4c905d2d6779642e4abd1a1bb07",
   "issues": [
     {
       "code": "MD-BACKTICK",
