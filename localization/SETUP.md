@@ -21,7 +21,7 @@ běží v image, kterou používá upstream CI:
 
 ```sh
 make l10n-setup                 # kontrola nástrojů + docker pull pinnuté image (jen čtení z Docker Hubu)
-make l10n-test                  # 84 unit/negativních testů (~2 s)
+make l10n-test                  # 88 unit/negativních testů (~2 s)
 make l10n-validate              # validace všech knih (3 známé upstream chyby tolerovány)
 make l10n-inventory             # build/inventory/en-US.json
 make l10n-diff OLD=2025-11-24   # změny sekcí mezi revizemi
@@ -34,6 +34,8 @@ make l10n-build-fixture         # český TEST fixture, neupravené upstream skr
 make l10n-build-fixture-patched # fixture s localization/patches → build/out-patched
 make l10n-repro BOOK=TEST_Cestina_Fixture FORMATS=pdf,html,epub,docx
 make l10n-qa                    # build/qa/<lang>/<kniha>/report.json + PNG
+make l10n-upstream-check        # git fetch upstream + co se změnilo od baseline (commity, sekce, zastaralé překlady)
+make l10n-autoid-oracle         # stabilní ID vs. skutečný výstup kramdoc
 make l10n-serve-html            # http://127.0.0.1:8765/ (jen loopback)
 ```
 

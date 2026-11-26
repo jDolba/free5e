@@ -11,7 +11,7 @@ PNG jsou v `build/` (ignorováno gitem, zůstává na disku).
 
 | Příkaz | Výsledek |
 |---|---|
-| `make l10n-test` | **84 testů OK** (stdlib unittest; vč. negativních testů syntaxe, čísel/kostek, odkazů, struktury, cest) |
+| `make l10n-test` | **88 testů OK** (stdlib unittest; vč. negativních testů syntaxe, čísel/kostek, odkazů, struktury, cest) |
 | Test-first důkazy | `build/logs/tdd/INDEX.tsv` – 119 běhů: RED s očekávaným selháním 49×, GREEN 57×, characterization 2× (`mdparse.py` vznikl před požadavkem test-first). **11 běhů nesplnilo očekávání a jsou ponechány v logu:** `020` (první GREEN – špatné pořadí sekcí), `028` (GREEN kolidoval se starším testem), `033` (RED nic netestoval – editace testu se neaplikovala), `035`×2 (špatný selektor testů), `049`×4 a `050`×2 (starší testovací data psala `2d6`/stopy – po rozhodnutí D-04/D-05 se změnila specifikace, data opravena) |
 | `make l10n-validate` | rc=0: 3 chyby, všechny v `known-upstream-issues.json` (upstream), 0 nových; 6× `LNK-ANCHOR-TITLE` (warning), 4× `IMG-REMOTE` (info); `cs-CZ/glossary.csv` formát OK (0 termínů) |
 | `make l10n-autoid-oracle` | **1735 nadpisů** (CC 1197, Conductor's Companion 475, Monstrous Manuscript 12, Migration Guide 37, fixture 14): **0 neshod** mezi emulací ID a skutečným výstupem kramdoc |

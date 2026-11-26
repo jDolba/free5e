@@ -24,7 +24,7 @@ Datum: 2026-11-24 · Repo: `/home/jdolba/Projects/jdolba-free5e-cscz` · větev
 | Příkaz | Výsledek |
 |---|---|
 | `docker pull blalasaadri/free5e-conversion-base:latest` | digest `sha256:4263dd34…f12d` (pinnuto) |
-| `make l10n-test` | 84 testů OK |
+| `make l10n-test` | 88 testů OK |
 | `make l10n-validate` | rc 0 (3 známé upstream chyby, 0 nových) |
 | `make l10n-autoid-oracle` | 1735 nadpisů, 0 neshod |
 | `make l10n-build-en-all-formats` | 4/4 knihy, každý krok rc 0 (7 min 57 s) |
@@ -104,7 +104,9 @@ a896537c Metric units in Czech text (owner decision D-05)
 - Ilustrace CC BY 4.0 jako text (D-14).
 - Glosář (D-15): sdílený `cs-CZ/glossary.csv` + volitelný `cs-CZ/<Kniha>/glossary.csv`
   (formát jako de-DE + `Status`), loader `free5e_l10n/glossary.py`, kontrola v `make l10n-validate`.
-- Další fáze (D-16): plná pipeline po vzoru `jdolba-pdf-localisation` – zatím jen zaznamenáno.
+- Další fáze (D-16): návrh v [PIPELINE.md](./PIPELINE.md); upstream sync `make l10n-upstream-check`, první sync 2026-11-26 (merge `478db25c`, změněn jen README, baseline posunuta).
+- Jednotky podle kontextu (D-05 upřesnění 2026-11-26): herní konvence / přesný převod / označená aproximace.
+- Hlášení upstreamu: zatím nic ([UPSTREAM_REPORTING.md](./UPSTREAM_REPORTING.md)); získání PDF a dotaz na autory: [OUTREACH.md](./OUTREACH.md).
 
 ## Nalezené upstream problémy
 

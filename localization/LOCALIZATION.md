@@ -92,7 +92,7 @@ z `known-upstream-issues.json`), `make l10n-validate-strict` (cokoli = chyba).
 
 **Párová kontrola EN↔CS** (`free5e_l10n pair <en.md> <cs.md>`, zatím bez
 reálných párů): čísla (české formáty `1 000`, `2,5` se normalizují), kostky
-(v češtině jen `2k6`, D-04), převedené jednotky (`PAIR-UNITS`, D-05: 5 ft = 1,5 m, 1 míle = 1,5 km, 1 lb = 0,5 kg), úrovně nadpisů a explicitní anglické ID,
+(v češtině jen `2k6`, D-04), převedené jednotky (`PAIR-UNITS`, D-05: pravidla herní konvencí 5 ft = 1,5 m; reálné rozměry přesným převodem = info `PAIR-UNITS-PHYSICAL`; volné údaje označené `<!-- l10n:approx <zdrojová hodnota> -->`), metadata kouzel lokalizovaná jako de-DE, úrovně nadpisů a explicitní anglické ID,
 cíle odkazů, obrázky, tvar tabulek, klíče a čísla metadat, zalomení stránek /
 rámečky / notitle, počet tučných štítků statbloků (warning).
 

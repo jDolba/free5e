@@ -21,6 +21,9 @@ make l10n-build BOOK=5e_Migration_Guide FORMATS=pdf,html && make l10n-qa
 | [WEB_DESIGN.md](./WEB_DESIGN.md) | co umí dnešní HTML, návrh volitelné webové vrstvy |
 | [DECISIONS.md](./DECISIONS.md) | přijatá a čekající rozhodnutí |
 | [TODO.md](./TODO.md) | další kroky a otázky pro vlastníka |
+| [PIPELINE.md](./PIPELINE.md) | návrh plné překladové pipeline (po vzoru jdolba-pdf-localisation), více knih vč. příběhových |
+| [UPSTREAM_REPORTING.md](./UPSTREAM_REPORTING.md) | nalezené upstream problémy: co (ne)hlásit, navržené opravy, historie |
+| [OUTREACH.md](./OUTREACH.md) | jak získat publikovaná PDF a odpovědi od Wyrmworks (kroky + text dotazu) |
 | [VERIFICATION.md](./VERIFICATION.md) | co bylo spuštěno a s jakým výsledkem (PDF/HTML QA, reprodukovatelnost) |
 | [FINAL_REPORT.md](./FINAL_REPORT.md) | souhrn: příkazy, výsledky, zámky závislostí, artefakty, commity, limity |
 | [../cs-CZ/STATUS.md](../cs-CZ/STATUS.md) | generovaný stav pokrytí |
