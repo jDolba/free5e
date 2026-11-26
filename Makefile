@@ -14,7 +14,7 @@ PORT      ?= 8765
 
 .PHONY: l10n-help l10n-setup l10n-toolchain-versions l10n-test l10n-validate l10n-validate-strict \
         l10n-inventory l10n-diff l10n-status l10n-status-md l10n-build l10n-build-en l10n-build-en-all-formats \
-        l10n-build-fixture l10n-build-fixture-patched l10n-repro l10n-qa l10n-autoid-oracle l10n-serve-html
+        l10n-build-fixture l10n-build-fixture-patched l10n-repro l10n-qa l10n-autoid-oracle l10n-upstream-check l10n-serve-html
 
 l10n-help:
 	@grep -E '^l10n-[a-z-]+:.*##' Makefile | sed 's/:.*##/\t/' | column -t -s "$$(printf '\t')"
@@ -72,6 +72,17 @@ l10n-qa: ## PDF/HTML QA + PNG pages/contact sheets -> build/qa/<lang>/<book>/ (+
 	@rc=0; ($(L10N) qa) || rc=1; \
 	if [ -d build/out-patched ]; then ($(L10N) qa --book TEST_Cestina_Fixture --out build/out-patched --qa-dir build/qa-patched) || rc=1; fi; \
 	exit $$rc
+
+UPSTREAM  ?= upstream/main
+
+l10n-upstream-check: ## fetch upstream (read-only) and report changes since baseline_rev -> build/upstream/
+	git fetch upstream --tags --quiet
+	@mkdir -p build/upstream
+	@echo "baseline: $(OLD)"; echo "upstream: $$(git rev-parse $(UPSTREAM))"
+	@echo "--- new upstream commits since baseline:"; git log --oneline --no-merges $(OLD)..$(UPSTREAM) | tee build/upstream/commits.txt | head -40
+	@echo "--- changed files in books/CI/scripts:"; git diff --stat $(OLD) $(UPSTREAM) -- en-US .github css assets/fonts TRANSLATION_GUIDE.md | tail -15
+	$(L10N) diff --language en-US --old $(OLD) --new $(UPSTREAM) --json build/upstream/sections-diff.json
+	$(L10N) status --rev $(UPSTREAM) --json build/upstream/status-at-upstream.json
 
 l10n-autoid-oracle: ## check stable-ID emulation against real kramdoc ids of built books
 	$(L10N) oracle --json build/logs/autoid-oracle.json
